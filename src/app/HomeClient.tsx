@@ -477,9 +477,16 @@ export default function HomeClient({
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">QUICK LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
                 {footer.quickLinks.map((l) => {
+                  const norm = l.toLowerCase().trim();
                   let href = "#";
-                  if (l.toLowerCase() === "home") href = "/";
-                  else if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
+                  if (norm === "home") href = "/";
+                  else if (norm === "about us" || norm === "about") href = "/business-page/about-us";
+                  else if (norm === "terms & conditions" || norm === "terms and conditions") href = "/business-page/terms-and-conditions";
+                  else if (norm === "privacy policy") href = "/business-page/privacy-policy";
+                  else if (norm === "refund policy") href = "/business-page/refund-policy";
+                  else if (norm === "return policy") href = "/business-page/return-policy";
+                  else if (norm === "cancellation policy") href = "/business-page/cancellation-policy";
+                  else if (norm === "shipping policy" || norm === "delivery information") href = "/business-page/shipping-policy";
                   return (
                     <li key={l}>
                       <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
@@ -494,8 +501,15 @@ export default function HomeClient({
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">MORE LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
                 {footer.moreLinks.map((l) => {
+                  const norm = l.toLowerCase().trim();
                   let href = "#";
-                  if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
+                  if (norm === "about us" || norm === "about") href = "/business-page/about-us";
+                  else if (norm === "terms & conditions" || norm === "terms and conditions") href = "/business-page/terms-and-conditions";
+                  else if (norm === "privacy policy") href = "/business-page/privacy-policy";
+                  else if (norm === "refund policy") href = "/business-page/refund-policy";
+                  else if (norm === "return policy") href = "/business-page/return-policy";
+                  else if (norm === "cancellation policy") href = "/business-page/cancellation-policy";
+                  else if (norm === "shipping policy" || norm === "delivery information") href = "/business-page/shipping-policy";
                   return (
                     <li key={l}>
                       <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
