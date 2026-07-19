@@ -715,9 +715,9 @@ export default function Header({
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9A227] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C9A227]"></span>
               </span>
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-                Fast shipping nationwide
-              </span>
+              <a href="#footer" className="text-[10px] font-bold text-gray-500 uppercase tracking-widest hover:text-[#C9A227] transition-colors">
+                Contact
+              </a>
             </div>
           </div>
         </div>
