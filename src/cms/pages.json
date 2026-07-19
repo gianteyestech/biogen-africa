@@ -1,0 +1,12 @@
+{
+  "sections": [
+    { "id": "new-arrivals",  "title": "New Arrivals",         "type": "new",      "categoryId": "",        "visible": true, "order": 1 },
+    { "id": "cashews",       "title": "Cashew Nuts",          "type": "category", "categoryId": "cashews", "visible": true, "order": 2 },
+    { "id": "dates",         "title": "Dates Collection",     "type": "category", "categoryId": "dates",   "visible": true, "order": 3 },
+    { "id": "almonds",       "title": "Almonds",              "type": "category", "categoryId": "almonds", "visible": true, "order": 4 },
+    { "id": "pistachios",    "title": "Pistachios",           "type": "category", "categoryId": "pistachios", "visible": true, "order": 5 },
+    { "id": "gift-boxes",    "title": "Gift Boxes & Hampers", "type": "category", "categoryId": "gift-box",   "visible": true, "order": 6 },
+    { "id": "raisins",       "title": "Raisins",              "type": "category", "categoryId": "raisins",    "visible": true, "order": 7 },
+    { "id": "seeds",         "title": "Seeds & Nuts",         "type": "category", "categoryId": "seeds",       "visible": true, "order": 8 }
+  ]
+}

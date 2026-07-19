@@ -1,0 +1,35 @@
+[
+  {
+    "id": "slide-1",
+    "title": "Khandry Banner 1",
+    "subtitle": "",
+    "bg": "",
+    "accent": "",
+    "img": "https://www.khandryfruits.com/storage/app/public/banner/2026-01-19-696e7277dccf3.webp",
+    "promoText": "",
+    "promoLabel": "",
+    "ctaText": ""
+  },
+  {
+    "id": "slide-2",
+    "title": "Khandry Banner 2",
+    "subtitle": "",
+    "bg": "",
+    "accent": "",
+    "img": "https://www.khandryfruits.com/storage/app/public/banner/2025-07-11-687119de45065.webp",
+    "promoText": "",
+    "promoLabel": "",
+    "ctaText": ""
+  },
+  {
+    "id": "slide-3",
+    "title": "Khandry Banner 3",
+    "subtitle": "",
+    "bg": "",
+    "accent": "",
+    "img": "https://www.khandryfruits.com/storage/app/public/banner/2025-11-19-691cc56e1cdf4.webp",
+    "promoText": "",
+    "promoLabel": "",
+    "ctaText": ""
+  }
+]
