@@ -80,6 +80,39 @@ export default function AboutUsClient({ siteConfig }: AboutUsClientProps) {
               </p>
             </div>
 
+            {/* ─── MESSAGE FROM THE CEO ───────────────────────────────────── */}
+            <div className="bg-[#FFF8E7]/40 rounded-2xl p-6 sm:p-8 border border-[#C9A84C]/15 my-8 not-prose">
+              <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 md:gap-8 items-start">
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-[180px] h-[240px] rounded-xl overflow-hidden border-2 border-[#C9A84C]/30 shadow-md relative bg-gray-100 flex-shrink-0">
+                    <img 
+                      src="/ceo.jpg" 
+                      alt="Abubakar Faisal - CEO" 
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <h4 className="font-sans text-sm font-extrabold text-gray-900 mt-3 mb-0.5">Abubakar Faisal</h4>
+                  <p className="text-[10px] text-[#C9A84C] font-extrabold uppercase tracking-widest">CEO & Founder</p>
+                </div>
+                <div className="flex flex-col justify-center h-full">
+                  <span className="text-3xl text-[#C9A84C] font-serif leading-none select-none">“</span>
+                  <div className="text-gray-700 leading-relaxed italic -mt-2 space-y-3 text-sm">
+                    <h3 className="text-lg font-black text-gray-900 not-italic mb-2">Message from the CEO</h3>
+                    <p>
+                      At <strong>Ideal Dry Fruit</strong>, our core philosophy is simple: we never compromise on quality. What began as a dedication to sharing the purest, natural ingredients of Pakistan has grown into a nationwide marketplace trusted by thousands of families.
+                    </p>
+                    <p>
+                      Our platform is built on trust, transparency, and empowerment—supporting local farmers and verified sellers across regions while ensuring our customers receive hand-selected, hygienically packed, and premium-fresh dry fruits.
+                    </p>
+                    <p>
+                      We thank you for choosing us as your wellness partner, and we pledge to continue delivering nature's finest, straight to your doorstep.
+                    </p>
+                  </div>
+                  <span className="text-3xl text-[#C9A84C] font-serif leading-none select-none text-right -mt-2">”</span>
+                </div>
+              </div>
+            </div>
+
             <div>
               <h3 className="text-lg font-bold text-gray-900 mb-2">Our Vision</h3>
               <p>
