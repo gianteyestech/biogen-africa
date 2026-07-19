@@ -38,9 +38,6 @@ const NAV_LINKS = [
   { label: "Dry Fruits", id: "dried-fruits", href: "/" },
   { label: "Dates", id: "dates", href: "/" },
   { label: "Seeds", id: "seeds", href: "/" },
-  { label: "Saffron", id: "spicy-masala", href: "/" },
-  { label: "Honey", id: "honey", href: "/" },
-  { label: "Corporate Gifts", id: "gift-box", href: "/" },
   { label: "About", id: "about", href: "#footer" },
   { label: "Contact", id: "contact", href: "#footer" }
 ];
