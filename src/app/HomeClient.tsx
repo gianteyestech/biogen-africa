@@ -476,9 +476,16 @@ export default function HomeClient({
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">QUICK LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.quickLinks.map((l) => (
-                  <li key={l}><a href="#" className="hover:text-[#C9A84C] transition-colors">{l}</a></li>
-                ))}
+                {footer.quickLinks.map((l) => {
+                  let href = "#";
+                  if (l.toLowerCase() === "home") href = "/";
+                  else if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
+                  return (
+                    <li key={l}>
+                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
@@ -486,9 +493,15 @@ export default function HomeClient({
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">MORE LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.moreLinks.map((l) => (
-                  <li key={l}><a href="#" className="hover:text-[#C9A84C] transition-colors">{l}</a></li>
-                ))}
+                {footer.moreLinks.map((l) => {
+                  let href = "#";
+                  if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
+                  return (
+                    <li key={l}>
+                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
