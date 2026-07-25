@@ -67,21 +67,16 @@ body {
 /* Central Reusable Container System */
 .global-container {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1280px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 16px;
   padding-right: 16px;
 }
-@media (min-width: 768px) {
-  .global-container {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-}
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   .global-container {
     padding-left: 24px;
     padding-right: 24px;
   }
 }
+

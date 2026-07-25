@@ -8,6 +8,7 @@ import {
 import Header from "@/components/Header";
 import CartSlider from "@/components/CartSlider";
 import type { CMSSiteConfig } from "@/lib/cms-types";
+import { getFooterLinkHref } from "@/lib/link-utils";
 
 // Icon map for footer/features
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -283,13 +284,17 @@ export default function AboutUsClient({ siteConfig }: AboutUsClientProps) {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 mb-10">
             {/* Col 1: Logo + about */}
             <div className="col-span-2 sm:col-span-3 lg:col-span-2">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="rounded-xl overflow-hidden border-2 border-white/50 bg-white">
-                  <Image src={brand.logoUrl} alt={brand.name} width={60} height={60} className="object-cover" />
+              <div className="flex items-center gap-3.5 mb-4 select-none">
+                <div className="w-[78px] h-[78px] rounded-full overflow-hidden border-2 border-[#C9A227]/40 p-0.5 bg-[#F8F7F2] shadow-md flex items-center justify-center flex-shrink-0">
+                  <Image src={brand.logoUrl} alt={brand.name} width={100} height={100} className="w-full h-full object-contain" />
                 </div>
-                <div>
-                  <p className="font-serif text-lg font-extrabold text-white">{brand.name.split(" ")[0].toUpperCase()}</p>
-                  <p className="font-sans text-[9px] tracking-widest text-white/60 uppercase">{brand.name.split(" ").slice(1).join(" ")}</p>
+                <div className="leading-none flex flex-col justify-center">
+                  <span className="font-serif font-black tracking-wide text-white text-xl sm:text-2xl">
+                    IDEAL
+                  </span>
+                  <span className="font-sans tracking-[0.25em] text-[#C9A227] font-bold uppercase text-[10px] mt-1">
+                    DRY FRUIT
+                  </span>
                 </div>
               </div>
               <p className="text-sm text-white/80 leading-relaxed mb-4">
@@ -307,23 +312,11 @@ export default function AboutUsClient({ siteConfig }: AboutUsClientProps) {
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">QUICK LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.quickLinks.map((l) => {
-                  const norm = l.toLowerCase().trim();
-                  let href = "#";
-                  if (norm === "home") href = "/";
-                  else if (norm === "about us" || norm === "about") href = "/business-page/about-us";
-                  else if (norm === "terms & conditions" || norm === "terms and conditions") href = "/business-page/terms-and-conditions";
-                  else if (norm === "privacy policy") href = "/business-page/privacy-policy";
-                  else if (norm === "refund policy") href = "/business-page/refund-policy";
-                  else if (norm === "return policy") href = "/business-page/return-policy";
-                  else if (norm === "cancellation policy") href = "/business-page/cancellation-policy";
-                  else if (norm === "shipping policy" || norm === "delivery information") href = "/business-page/shipping-policy";
-                  return (
-                    <li key={l}>
-                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
-                    </li>
-                  );
-                })}
+                {footer.quickLinks.map((l) => (
+                  <li key={l}>
+                    <Link href={getFooterLinkHref(l)} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -331,22 +324,11 @@ export default function AboutUsClient({ siteConfig }: AboutUsClientProps) {
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">MORE LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.moreLinks.map((l) => {
-                  const norm = l.toLowerCase().trim();
-                  let href = "#";
-                  if (norm === "about us" || norm === "about") href = "/business-page/about-us";
-                  else if (norm === "terms & conditions" || norm === "terms and conditions") href = "/business-page/terms-and-conditions";
-                  else if (norm === "privacy policy") href = "/business-page/privacy-policy";
-                  else if (norm === "refund policy") href = "/business-page/refund-policy";
-                  else if (norm === "return policy") href = "/business-page/return-policy";
-                  else if (norm === "cancellation policy") href = "/business-page/cancellation-policy";
-                  else if (norm === "shipping policy" || norm === "delivery information") href = "/business-page/shipping-policy";
-                  return (
-                    <li key={l}>
-                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
-                    </li>
-                  );
-                })}
+                {footer.moreLinks.map((l) => (
+                  <li key={l}>
+                    <Link href={getFooterLinkHref(l)} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
 

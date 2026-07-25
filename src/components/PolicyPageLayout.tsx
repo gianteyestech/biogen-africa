@@ -5,6 +5,7 @@ import { ChevronRight, Truck, RotateCcw, Headphones, Tag, Send } from "lucide-re
 import Header from "@/components/Header";
 import CartSlider from "@/components/CartSlider";
 import type { CMSSiteConfig } from "@/lib/cms-types";
+import { getFooterLinkHref } from "@/lib/link-utils";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   Truck, RotateCcw, Headphones, Tag,
@@ -120,13 +121,17 @@ export default function PolicyPageLayout({ title, siteConfig, children }: Policy
         <div className="global-container">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 mb-10">
             <div className="col-span-2 sm:col-span-3 lg:col-span-2">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="rounded-xl overflow-hidden border-2 border-white/50 bg-white">
-                  <img src={brand.logoUrl} alt={brand.name} width={60} height={60} className="object-cover" />
+              <div className="flex items-center gap-3.5 mb-4 select-none">
+                <div className="w-[78px] h-[78px] rounded-full overflow-hidden border-2 border-[#C9A227]/40 p-0.5 bg-[#F8F7F2] shadow-md flex items-center justify-center flex-shrink-0">
+                  <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-contain" />
                 </div>
-                <div>
-                  <p className="font-serif text-lg font-extrabold text-white">{brand.name.split(" ")[0].toUpperCase()}</p>
-                  <p className="font-sans text-[9px] tracking-widest text-white/60 uppercase">{brand.name.split(" ").slice(1).join(" ")}</p>
+                <div className="leading-none flex flex-col justify-center">
+                  <span className="font-serif font-black tracking-wide text-white text-xl sm:text-2xl">
+                    IDEAL
+                  </span>
+                  <span className="font-sans tracking-[0.25em] text-[#C9A227] font-bold uppercase text-[10px] mt-1">
+                    DRY FRUIT
+                  </span>
                 </div>
               </div>
               <p className="text-sm text-white/80 leading-relaxed mb-4">
@@ -143,31 +148,22 @@ export default function PolicyPageLayout({ title, siteConfig, children }: Policy
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">QUICK LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.quickLinks.map((l) => {
-                  let href = "#";
-                  if (l.toLowerCase() === "home") href = "/";
-                  else if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
-                  return (
-                    <li key={l}>
-                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
-                    </li>
-                  );
-                })}
+                {footer.quickLinks.map((l) => (
+                  <li key={l}>
+                    <Link href={getFooterLinkHref(l)} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div>
               <h4 className="font-sans text-sm font-extrabold uppercase tracking-wider mb-4 text-white">MORE LINKS</h4>
               <ul className="space-y-2 text-sm text-white/80">
-                {footer.moreLinks.map((l) => {
-                  let href = "#";
-                  if (l.toLowerCase() === "about us" || l.toLowerCase() === "about") href = "/business-page/about-us";
-                  return (
-                    <li key={l}>
-                      <Link href={href} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
-                    </li>
-                  );
-                })}
+                {footer.moreLinks.map((l) => (
+                  <li key={l}>
+                    <Link href={getFooterLinkHref(l)} className="hover:text-[#C9A84C] transition-colors">{l}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
 

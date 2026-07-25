@@ -39,7 +39,8 @@ const NAV_LINKS = [
   { label: "Dates", id: "dates", href: "/" },
   { label: "Seeds", id: "seeds", href: "/" },
   { label: "About", id: "about", href: "/business-page/about-us" },
-  { label: "Contact", id: "contact", href: "#footer" }
+  { label: "FAQs", id: "faqs", href: "/business-page/faqs" },
+  { label: "Contact", id: "contact", href: "/business-page/contact-us" }
 ];
 
 interface HeaderProps {
@@ -147,6 +148,27 @@ export default function Header({
     setIsMobileMenuOpen(false);
   };
 
+  const handleNavClick = (link: { label: string; id: string; href: string }) => {
+    if (link.href.startsWith("/business-page")) {
+      router.push(link.href);
+      setMegaMenuOpen(false);
+      setIsMobileMenuOpen(false);
+    } else if (link.href.startsWith("#")) {
+      setMegaMenuOpen(false);
+      setIsMobileMenuOpen(false);
+      if (pathname !== "/") {
+        router.push("/#footer");
+      } else {
+        const el = document.querySelector("#footer") || document.querySelector("footer");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    } else {
+      handleCategorySelect(link.id);
+    }
+  };
+
   const handleLogoClick = () => {
     setSelectedCategory("all");
     setSearchTerm("");
@@ -250,7 +272,7 @@ export default function Header({
       <header className="w-full z-40 relative">
         {/* ── TOP ANNOUNCEMENT BAR (36px–40px, Matte Black, Warm White, Gold) ── */}
         <div className="bg-[#111111] h-9 flex items-center justify-center overflow-hidden border-b border-[#C9A227]/20 select-none">
-          <div className="max-w-[1400px] mx-auto px-4 w-full flex items-center justify-between text-xs text-[#F8F7F2] font-sans">
+          <div className="global-container w-full flex items-center justify-between text-xs text-[#F8F7F2] font-sans">
             {/* Left Hotline Info */}
             <div className="hidden md:flex items-center gap-1.5 hover:text-[#C9A227] transition-colors duration-300">
               <Phone size={13} className="text-[#C9A227]" />
@@ -284,26 +306,26 @@ export default function Header({
           </div>
         </div>
 
-        {/* Sticky wrapper for both White Header and Black Navigation Bar */}
-        <div className="sticky top-0 z-40 w-full shadow-md">
+        {/* Sticky wrapper for both White Header and Sub Navigation Bar with soft depth shadow */}
+        <div className="sticky top-0 z-40 w-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)] border-b border-gray-100">
           {/* ── MAIN HEADER (White background) ── */}
           <div 
-            className={`w-full bg-white border-b border-gray-100 transition-all duration-300 ${
+            className={`w-full bg-white border-b border-gray-100/80 transition-all duration-300 ${
               isScrolled 
-                ? "h-[68px]" 
-                : "h-[84px]"
+                ? "h-[64px]" 
+                : "h-[78px]"
             }`}
           >
-          <div className="global-container h-full flex items-center justify-between gap-6 md:gap-12 lg:gap-16">
+          <div className="global-container h-full flex items-center justify-between gap-4 md:gap-8 lg:gap-10">
             
-            {/* Logo area */}
+            {/* Logo area - Original circular logo badge format */}
             <div 
-              className="flex-shrink-0 cursor-pointer select-none py-1"
+              className="flex-shrink-0 cursor-pointer select-none py-1 mr-2 md:mr-6"
               onClick={handleLogoClick}
             >
               <div className="flex items-center gap-3 group">
-                <div className={`rounded-full overflow-hidden border border-gray-100 p-0.5 bg-[#F8F7F2] transition-all duration-300 shadow-sm group-hover:border-[#C9A227]/40 ${
-                  isScrolled ? "w-[76px] h-[76px]" : "w-[98px] h-[98px]"
+                <div className={`rounded-full overflow-hidden border border-gray-100 p-0.5 bg-[#F8F7F2] transition-all duration-300 shadow-sm group-hover:border-[#C9A227]/40 flex items-center justify-center ${
+                  isScrolled ? "w-[50px] h-[50px]" : "w-[64px] h-[64px]"
                 }`}>
                   <Image
                     src="/ideal-logo.png"
@@ -553,9 +575,9 @@ export default function Header({
         </div>
 
         {/* ── DESKTOP PRIMARY NAVIGATION (White background, Gold hover) ── */}
-        <div className="hidden md:block bg-white relative z-40 border-b border-gray-100">
-          <div className="global-container h-12 flex items-center justify-between">
-            <nav className="flex items-center gap-8 h-full">
+        <div className="hidden md:block bg-white relative z-40">
+          <div className="global-container h-11 flex items-center justify-between">
+            <nav className="flex items-center gap-1 sm:gap-2 h-full">
               
               {/* Category dropdown toggle */}
               <div 
@@ -566,11 +588,11 @@ export default function Header({
               >
                 <button
                   onClick={() => setIsSidebarOpen(true)}
-                  className={`h-full px-6 flex items-center gap-2 font-sans text-xs font-medium uppercase tracking-widest text-gray-800 hover:text-[#C9A227] transition-colors duration-300 border-r border-gray-100 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-[#C9A227] after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 ${
+                  className={`h-full pr-4 flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#C9A227] transition-colors duration-300 border-r border-gray-100 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#C9A227] after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 ${
                     megaMenuOpen ? "text-[#C9A227] after:scale-x-100" : ""
                   }`}
                 >
-                  <Menu size={14} className="text-[#C9A227]" />
+                  <Menu size={15} className="text-[#C9A227]" />
                   <span>Shop categories</span>
                   <ChevronDown size={12} className={`transition-transform duration-300 ${megaMenuOpen ? "rotate-180" : ""}`} />
                 </button>
@@ -697,9 +719,9 @@ export default function Header({
               {NAV_LINKS.map((link) => (
                 <button
                   key={link.label}
-                  onClick={() => handleCategorySelect(link.id)}
-                  className={`px-6 py-4 font-sans text-xs font-medium uppercase tracking-widest text-gray-700 hover:text-[#C9A227] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-[#C9A227] after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 ${
-                    selectedCategory === link.id && link.id !== "all"
+                  onClick={() => handleNavClick(link)}
+                  className={`h-full px-3.5 flex items-center font-sans text-xs font-semibold uppercase tracking-wider text-gray-700 hover:text-[#C9A227] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#C9A227] after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 ${
+                    (selectedCategory === link.id && link.id !== "all") || (pathname === link.href && link.href !== "/")
                       ? "text-[#C9A227] after:scale-x-100"
                       : ""
                   }`}
