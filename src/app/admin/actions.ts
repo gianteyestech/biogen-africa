@@ -157,6 +157,7 @@ export async function actionUpdateSiteConfig(config: CMSSiteConfig) {
   await updateCMSSiteConfig(config);
   revalidatePath("/");
   revalidatePath("/admin/site");
+  revalidatePath("/admin/payment");
   return { success: true };
 }
 

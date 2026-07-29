@@ -63,6 +63,20 @@ export interface CMSHeroSlide {
   ctaText: string;
 }
 
+export interface CMSPaymentDetail {
+  label: string; // e.g. "Bank Name", "Account Number"
+  value: string; // e.g. "HBL", "1234567890"
+}
+
+export interface CMSPaymentMethod {
+  id: string;          // "cod" | "bank_transfer" | "jazzcash" | "easypaisa"
+  enabled: boolean;
+  label: string;       // "Cash on Delivery (COD)"
+  description: string; // "Pay cash when your order arrives"
+  icon: string;        // emoji e.g. "💵"
+  details: CMSPaymentDetail[];
+}
+
 export interface CMSPromoBanner {
   id: string;
   bg: string;
@@ -116,6 +130,7 @@ export interface CMSSiteConfig {
     defaultDescription: string;
     keywords: string;
   };
+  paymentMethods: CMSPaymentMethod[];
 }
 
 export interface CMSPageSection {

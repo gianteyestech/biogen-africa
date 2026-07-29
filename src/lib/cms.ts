@@ -116,7 +116,20 @@ export async function getCMSHeroSlides(): Promise<CMSHeroSlide[]> {
 }
 
 export async function getCMSSiteConfig(): Promise<CMSSiteConfig> {
-  return getStoreData<CMSSiteConfig>("site_config", "site-config.json");
+  const config = await getStoreData<CMSSiteConfig>("site_config", "site-config.json");
+  // ── Backward-compatibility migration ─────────────────────────────────────
+  // If the DB row predates the paymentMethods field, inject defaults from the
+  // local JSON file and persist the updated config back to the DB.
+  if (!config.paymentMethods) {
+    try {
+      const defaultCfg = await readJsonFile<CMSSiteConfig>("site-config.json");
+      config.paymentMethods = defaultCfg.paymentMethods ?? [];
+    } catch {
+      config.paymentMethods = [];
+    }
+    saveStoreData("site_config", config).catch(() => {});
+  }
+  return config;
 }
 
 export async function getCMSPagesConfig(): Promise<CMSPagesConfig> {

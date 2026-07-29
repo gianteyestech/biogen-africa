@@ -115,5 +115,74 @@
     "defaultTitle": "Ideal Dry Fruit — Premium Quality Nuts & Dry Fruits in Pakistan",
     "defaultDescription": "Buy premium quality almonds, cashews, pistachios, dates, and more at Ideal Dry Fruit. Fresh stock, fast delivery across Pakistan.",
     "keywords": "dry fruit pakistan, almonds, cashews, dates, pistachios, pine nuts, sargodha, lahore, faisalabad, islamabad, karachi"
-  }
+  },
+  "paymentMethods": [
+    {
+      "id": "cod",
+      "enabled": true,
+      "label": "Cash on Delivery (COD)",
+      "description": "Pay cash when your order arrives at your doorstep",
+      "icon": "💵",
+      "details": []
+    },
+    {
+      "id": "bank_transfer",
+      "enabled": true,
+      "label": "Bank Transfer",
+      "description": "Direct bank transfer — send screenshot via WhatsApp",
+      "icon": "🏦",
+      "details": [
+        {
+          "label": "Bank Name",
+          "value": "HBL"
+        },
+        {
+          "label": "Account Title",
+          "value": "Ideal Dry Fruit"
+        },
+        {
+          "label": "Account Number",
+          "value": "0123456789"
+        },
+        {
+          "label": "IBAN",
+          "value": "PK00HBL0000000123456789"
+        }
+      ]
+    },
+    {
+      "id": "jazzcash",
+      "enabled": false,
+      "label": "JazzCash",
+      "description": "Pay via JazzCash mobile wallet",
+      "icon": "📱",
+      "details": [
+        {
+          "label": "Account Name",
+          "value": "Ideal Dry Fruit"
+        },
+        {
+          "label": "Mobile Number",
+          "value": "0301-3060173"
+        }
+      ]
+    },
+    {
+      "id": "easypaisa",
+      "enabled": false,
+      "label": "Easypaisa",
+      "description": "Pay via Easypaisa mobile wallet",
+      "icon": "📱",
+      "details": [
+        {
+          "label": "Account Name",
+          "value": "Ideal Dry Fruit"
+        },
+        {
+          "label": "Mobile Number",
+          "value": "0301-3060173"
+        }
+      ]
+    }
+  ]
 }
