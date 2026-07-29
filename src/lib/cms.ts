@@ -6,6 +6,7 @@ import "server-only";
 import fs from "fs/promises";
 import path from "path";
 import pool from "./db";
+import bcrypt from "bcryptjs";
 
 // Re-export everything from cms-types for convenience in server code
 export type {
@@ -40,61 +41,118 @@ async function readJsonFile<T>(filename: string): Promise<T> {
 }
 
 // ─── Database helper functions ───────────────────────────────────────────────
+// ─── Database helper functions ───────────────────────────────────────────────
 let isTableInitialized = false;
+let tableInitPromise: Promise<boolean> | null = null;
+let isDbAvailable = true;
+let lastDbErrorTime = 0;
+const DB_RETRY_INTERVAL = 30000; // 30s cooldown before retrying DB after failure
 
-async function ensureTable(): Promise<void> {
-  if (isTableInitialized) return;
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS cms_store (
-        store_key VARCHAR(100) PRIMARY KEY,
-        data LONGTEXT NOT NULL,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-    `);
-    isTableInitialized = true;
-  } catch (err) {
-    console.error("Failed to initialize Hostinger MySQL table:", err);
+function shouldTryDb(): boolean {
+  if (isDbAvailable) return true;
+  if (Date.now() - lastDbErrorTime > DB_RETRY_INTERVAL) {
+    isDbAvailable = true;
+    isTableInitialized = false;
+    tableInitPromise = null;
+    return true;
   }
+  return false;
+}
+
+async function ensureTable(): Promise<boolean> {
+  if (isTableInitialized) return true;
+  if (!shouldTryDb()) return false;
+
+  if (!tableInitPromise) {
+    tableInitPromise = (async () => {
+      try {
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS cms_store (
+            store_key VARCHAR(100) PRIMARY KEY,
+            data LONGTEXT NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS admin_users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            email VARCHAR(255) NOT NULL UNIQUE,
+            password_hash VARCHAR(255) NOT NULL,
+            name VARCHAR(100) DEFAULT 'Admin',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+        isTableInitialized = true;
+        isDbAvailable = true;
+        return true;
+      } catch (err: any) {
+        if (isDbAvailable) {
+          console.warn(
+            `[CMS] Hostinger MySQL database unavailable (${err.code || err.message}). Operating in local JSON fallback mode.`
+          );
+        }
+        isDbAvailable = false;
+        lastDbErrorTime = Date.now();
+        return false;
+      } finally {
+        tableInitPromise = null;
+      }
+    })();
+  }
+
+  return tableInitPromise;
 }
 
 async function getStoreData<T>(key: string, fallbackFile: string): Promise<T> {
-  await ensureTable();
-  try {
-    const [rows] = await pool.query<any[]>(
-      "SELECT data FROM cms_store WHERE store_key = ?",
-      [key]
-    );
-    if (rows && rows.length > 0) {
-      return JSON.parse(rows[0].data) as T;
+  const dbOk = await ensureTable();
+  if (dbOk && isDbAvailable) {
+    try {
+      const [rows] = await pool.query<any[]>(
+        "SELECT data FROM cms_store WHERE store_key = ?",
+        [key]
+      );
+      if (rows && rows.length > 0) {
+        return JSON.parse(rows[0].data) as T;
+      }
+    } catch (err: any) {
+      if (isDbAvailable) {
+        console.warn(`[CMS] Hostinger DB read failed for key "${key}", falling back to file "${fallbackFile}":`, err.message || err);
+      }
+      isDbAvailable = false;
+      lastDbErrorTime = Date.now();
     }
-  } catch (err) {
-    console.warn(`Hostinger DB read failed for key "${key}", falling back to file "${fallbackFile}":`, err);
   }
 
-  // Fallback to local JSON file and seed to database if possible
+  // Fallback to local JSON file
   const localData = await readJsonFile<T>(fallbackFile);
-  saveStoreData(key, localData).catch(() => {});
   return localData;
 }
 
 async function saveStoreData<T>(key: string, data: T): Promise<void> {
-  await ensureTable();
+  const dbOk = await ensureTable();
   const jsonString = JSON.stringify(data);
-  try {
-    await pool.query(
-      `INSERT INTO cms_store (store_key, data) 
-       VALUES (?, ?) 
-       ON DUPLICATE KEY UPDATE data = VALUES(data)`,
-      [key, jsonString]
-    );
-  } catch (err) {
-    console.error(`Hostinger DB write failed for key "${key}":`, err);
-    // Also update local file if possible (e.g. in dev)
+
+  if (dbOk && isDbAvailable) {
     try {
-      await fs.writeFile(file(key.replace("_", "-") + ".json"), JSON.stringify(data, null, 2), "utf-8");
-    } catch {}
+      await pool.query(
+        `INSERT INTO cms_store (store_key, data) 
+         VALUES (?, ?) 
+         ON DUPLICATE KEY UPDATE data = VALUES(data)`,
+        [key, jsonString]
+      );
+    } catch (err: any) {
+      console.error(`[CMS] Hostinger DB write failed for key "${key}":`, err.message || err);
+      isDbAvailable = false;
+      lastDbErrorTime = Date.now();
+    }
   }
+
+  // Always update local JSON file
+  try {
+    const filename = key.replace("_", "-") + ".json";
+    await fs.writeFile(file(filename), JSON.stringify(data, null, 2), "utf-8");
+  } catch {}
 }
 
 // ─── Read functions ───────────────────────────────────────────────────────────
@@ -180,3 +238,75 @@ export async function updateCMSSiteConfig(config: CMSSiteConfig): Promise<void> 
 export async function updateCMSPagesConfig(config: CMSPagesConfig): Promise<void> {
   await saveStoreData("pages", config);
 }
+
+// ─── Admin Users Database Auth ───────────────────────────────────────────────
+export async function verifyAdminCredentials(passwordInput: string): Promise<boolean> {
+  const defaultAdminPass = process.env.ADMIN_PASSWORD || "admin1234";
+
+  const dbOk = await ensureTable();
+  if (!dbOk || !isDbAvailable) {
+    // Fallback to environment variable if DB unavailable
+    return passwordInput === defaultAdminPass;
+  }
+
+  try {
+    const [rows] = await pool.query<any[]>(
+      "SELECT password_hash FROM admin_users ORDER BY id ASC LIMIT 1"
+    );
+
+    if (!rows || rows.length === 0) {
+      // Seed default admin user into DB if empty
+      const defaultHash = await bcrypt.hash(defaultAdminPass, 10);
+      const defaultEmail = process.env.ADMIN_EMAIL || "admin@idealdryfruit.com";
+      await pool.query(
+        "INSERT INTO admin_users (email, password_hash, name) VALUES (?, ?, ?)",
+        [defaultEmail, defaultHash, "Super Admin"]
+      );
+      return passwordInput === defaultAdminPass;
+    }
+
+    const storedHash = rows[0].password_hash;
+    return await bcrypt.compare(passwordInput, storedHash);
+  } catch (err: any) {
+    console.error("[CMS Auth] DB check failed, using env fallback:", err.message);
+    return passwordInput === defaultAdminPass;
+  }
+}
+
+export async function updateAdminPassword(currentPassword: string, newPassword: string): Promise<{ success: boolean; message: string }> {
+  const isValid = await verifyAdminCredentials(currentPassword);
+  if (!isValid) {
+    return { success: false, message: "Current password is incorrect." };
+  }
+
+  if (newPassword.length < 6) {
+    return { success: false, message: "New password must be at least 6 characters long." };
+  }
+
+  const dbOk = await ensureTable();
+  if (!dbOk || !isDbAvailable) {
+    return { success: false, message: "Database unavailable. Cannot update password in fallback mode." };
+  }
+
+  try {
+    const newHash = await bcrypt.hash(newPassword, 10);
+    const [rows] = await pool.query<any[]>("SELECT id FROM admin_users ORDER BY id ASC LIMIT 1");
+    
+    if (rows && rows.length > 0) {
+      await pool.query("UPDATE admin_users SET password_hash = ? WHERE id = ?", [newHash, rows[0].id]);
+    } else {
+      const defaultEmail = process.env.ADMIN_EMAIL || "admin@idealdryfruit.com";
+      await pool.query("INSERT INTO admin_users (email, password_hash, name) VALUES (?, ?, ?)", [
+        defaultEmail,
+        newHash,
+        "Super Admin"
+      ]);
+    }
+
+    return { success: true, message: "Password updated successfully in database." };
+  } catch (err: any) {
+    console.error("[CMS Auth] Failed to update password:", err);
+    return { success: false, message: err.message || "Failed to update password." };
+  }
+}
+

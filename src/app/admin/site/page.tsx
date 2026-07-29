@@ -1,8 +1,8 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
 import type { CMSSiteConfig } from "@/lib/cms-types";
-import { actionUpdateSiteConfig, actionGetSiteConfig } from "../actions";
-import { Save, Check, Plus, Trash2 } from "lucide-react";
+import { actionUpdateSiteConfig, actionGetSiteConfig, actionChangeAdminPassword } from "../actions";
+import { Save, Check, Plus, Trash2, KeyRound } from "lucide-react";
 
 const goldGrad = "linear-gradient(135deg, #F0C040 0%, #C9A84C 55%, #B8922B 100%)";
 
@@ -10,11 +10,26 @@ export default function AdminSitePage() {
   const [config, setConfig] = useState<CMSSiteConfig | null>(null);
   const [pending, startT] = useTransition();
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"brand" | "promo" | "features" | "footer" | "seo">("brand");
+  const [tab, setTab] = useState<"brand" | "promo" | "features" | "footer" | "seo" | "security">("brand");
+
+  const [passState, setPassState] = useState<{ error?: string; success?: string } | null>(null);
+  const [passPending, startPassT] = useTransition();
 
   useEffect(() => { actionGetSiteConfig().then(setConfig); }, []);
 
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 3000); };
+
+  const handlePasswordChange = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startPassT(async () => {
+      const res = await actionChangeAdminPassword(null, formData);
+      setPassState(res);
+      if (res?.success) {
+        (e.target as HTMLFormElement).reset();
+      }
+    });
+  };
 
   const save = () => {
     if (!config) return;
@@ -48,6 +63,7 @@ export default function AdminSitePage() {
     { id: "features", label: "Trust Features" },
     { id: "footer", label: "Footer Links" },
     { id: "seo", label: "SEO" },
+    { id: "security", label: "Security & Password" },
   ] as const;
 
   return (
@@ -203,6 +219,73 @@ export default function AdminSitePage() {
               <div><label className={labelCls}>Keywords</label><input value={config.seo.keywords} onChange={e => set("seo.keywords", e.target.value)} className={inputCls} placeholder="comma separated keywords" /></div>
             </div>
           </>
+        )}
+
+        {/* Security / Password Tab */}
+        {tab === "security" && (
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <KeyRound className="w-5 h-5 text-[#C9A84C]" />
+              <h2 className="text-sm font-extrabold text-white uppercase tracking-wide">Change Admin Password</h2>
+            </div>
+
+            <form onSubmit={handlePasswordChange} className="space-y-4 max-w-md bg-[#111] p-6 rounded-xl border border-gray-800">
+              {passState?.error && (
+                <div className="bg-red-950/50 border border-red-500/30 text-red-400 text-xs px-3 py-2 rounded-lg">
+                  {passState.error}
+                </div>
+              )}
+              {passState?.success && (
+                <div className="bg-green-950/50 border border-green-500/30 text-green-400 text-xs px-3 py-2 rounded-lg">
+                  {passState.success}
+                </div>
+              )}
+
+              <div>
+                <label className={labelCls}>Current Password</label>
+                <input
+                  type="password"
+                  name="currentPassword"
+                  required
+                  placeholder="Enter current password"
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className={labelCls}>New Password</label>
+                <input
+                  type="password"
+                  name="newPassword"
+                  required
+                  minLength={6}
+                  placeholder="Enter new password (min 6 chars)"
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className={labelCls}>Confirm New Password</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  required
+                  minLength={6}
+                  placeholder="Confirm new password"
+                  className={inputCls}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={passPending}
+                className="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-[#0D0D0D] transition-all hover:opacity-90 active:scale-95 disabled:opacity-60 flex items-center justify-center gap-2"
+                style={{ background: goldGrad }}
+              >
+                {passPending ? "Updating Password…" : "Update Password in Database"}
+              </button>
+            </form>
+          </div>
         )}
       </div>
     </div>

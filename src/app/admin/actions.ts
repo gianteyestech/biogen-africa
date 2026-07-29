@@ -16,6 +16,8 @@ import {
   getCMSHeroSlides,
   getCMSSiteConfig,
   getCMSPagesConfig,
+  verifyAdminCredentials,
+  updateAdminPassword,
   type CMSProduct,
   type CMSCategoriesFile,
   type CMSHeroSlide,
@@ -40,7 +42,8 @@ export async function adminLogin(
   formData: FormData
 ): Promise<{ error?: string } | null> {
   const password = formData.get("password") as string;
-  if (password !== process.env.ADMIN_PASSWORD) {
+  const isValid = await verifyAdminCredentials(password);
+  if (!isValid) {
     return { error: "Invalid password. Please try again." };
   }
   const cookieStore = await cookies();
@@ -58,6 +61,27 @@ export async function adminLogout() {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE);
   redirect("/admin/login");
+}
+
+export async function actionChangeAdminPassword(
+  _prevState: { error?: string; success?: string } | null,
+  formData: FormData
+): Promise<{ error?: string; success?: string } | null> {
+  await requireAdmin();
+  const currentPassword = formData.get("currentPassword") as string;
+  const newPassword = formData.get("newPassword") as string;
+  const confirmPassword = formData.get("confirmPassword") as string;
+
+  if (newPassword !== confirmPassword) {
+    return { error: "New passwords do not match." };
+  }
+
+  const result = await updateAdminPassword(currentPassword, newPassword);
+  if (!result.success) {
+    return { error: result.message };
+  }
+
+  return { success: result.message };
 }
 
 // ─── Products ─────────────────────────────────────────────────────────────────
