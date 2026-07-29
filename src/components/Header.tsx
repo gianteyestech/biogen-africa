@@ -686,7 +686,7 @@ export default function Header({
                         <div className="relative rounded-2xl overflow-hidden bg-[#111111] h-full flex flex-col justify-end p-5 border border-[#C9A227]/30 text-white min-h-[220px]">
                           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10" />
                           <img 
-                            src="https://www.khandryfruits.com/storage/app/public/category/2024-12-30-677262dd75fe7.webp" 
+                            src="/images/banners/2024-12-30-677262dd75fe7.webp" 
                             alt="Luxury boxes" 
                             className="absolute inset-0 w-full h-full object-cover opacity-60 z-0" 
                           />
