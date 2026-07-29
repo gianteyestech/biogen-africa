@@ -31,7 +31,8 @@ const ADMIN_COOKIE = "admin_session";
 async function requireAdmin() {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE);
-  if (session?.value !== process.env.ADMIN_SESSION_SECRET) {
+  const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
+  if (session?.value !== secret) {
     redirect("/admin/login");
   }
 }
@@ -46,8 +47,9 @@ export async function adminLogin(
   if (!isValid) {
     return { error: "Invalid password. Please try again." };
   }
+  const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE, process.env.ADMIN_SESSION_SECRET!, {
+  cookieStore.set(ADMIN_COOKIE, secret, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
