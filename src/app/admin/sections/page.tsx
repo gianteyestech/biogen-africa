@@ -7,9 +7,13 @@ import { Save, Check, Eye, EyeOff, GripVertical, Plus, Trash2 } from "lucide-rea
 const goldGrad = "linear-gradient(135deg, #F0C040 0%, #C9A84C 55%, #B8922B 100%)";
 
 const SECTION_TYPES = [
+  { value: "featured", label: "Featured Products Grid" },
+  { value: "circles", label: "Shop By Category Circles" },
+  { value: "top-selling", label: "Top Selling Products Grid" },
+  { value: "deal", label: "Deal of the Day Highlight" },
+  { value: "mini-lists", label: "Mini Lists (New, Top Rated, Best Sellers)" },
   { value: "new", label: "New Arrivals (isNew flag)" },
-  { value: "featured", label: "Featured Products" },
-  { value: "category", label: "Specific Category" },
+  { value: "category", label: "Specific Category Grid" },
 ];
 
 export default function AdminSectionsPage() {

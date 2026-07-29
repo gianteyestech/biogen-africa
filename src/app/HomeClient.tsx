@@ -253,172 +253,162 @@ export default function HomeClient({
                    </div>
                  ))}
               </div>
-            </div>
 
-            {/* ── ROW 3: FEATURED PRODUCTS ── */}
-            {featuredProducts.length > 0 && (
-              <div className="flex flex-col gap-[14px]">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
-                   <div className="flex items-center gap-3">
-                     <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">Featured Products</h2>
-                   </div>
-                   <button onClick={() => setSelectedCategory("all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                   {featuredProducts.map(p => <ProductCard key={p.id} product={p} />)}
-                </div>
+              {/* ── DYNAMIC CMS SECTIONS ── */}
               </div>
-            )}
 
-            {/* ── ROW 4: CATEGORIES CIRCLES ── */}
-            {circleCats.length > 0 && (
-              <div className="flex flex-col gap-[14px]">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
-                   <div className="flex items-center gap-3">
-                     <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">Shop By Category</h2>
-                   </div>
-                 </div>
-                 <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 snap-x hide-scrollbar">
-                    {circleCats.map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        className="flex flex-col items-center gap-3 flex-shrink-0 group w-24 snap-start"
-                      >
-                        <div className="w-[84px] h-[84px] rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-[#C9A84C] transition-all group-hover:shadow-lg relative">
-                          <img src={cat.img} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+              {sections.filter(s => s.visible).map((section) => {
+              // 1. Featured Products
+              if (section.type === "featured" || section.id === "featured-products") {
+                return (
+                  featuredProducts.length > 0 && (
+                    <div key={section.id} className="flex flex-col gap-[14px]">
+                      <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
+                        <div className="flex items-center gap-3">
+                          <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">{section.title || "Featured Products"}</h2>
                         </div>
-                        <span className="font-sans text-[11px] font-bold text-gray-700 text-center group-hover:text-[#C9A84C] transition-colors leading-tight">
-                          {cat.name}
-                        </span>
-                      </button>
-                    ))}
-                 </div>
-              </div>
-            )}
-
-            {/* ── ROW 5: WIDE PROMO BANNER ── */}
-            <Link href="/products" className="block rounded-xl overflow-hidden shadow-sm relative w-full group">
-               <img src="https://www.khandryfruits.com/storage/app/public/banner/2026-04-11-69d94c899a7ca.webp" alt="Promo Banner" className="w-full object-cover group-hover:scale-105 transition-transform duration-700" />
-            </Link>
-
-            {/* ── ROW 6: TOP SELLING ── */}
-            {trendingProducts.length > 0 && (
-              <div className="flex flex-col gap-[14px]">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
-                   <div className="flex items-center gap-3">
-                     <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">Top Selling Products</h2>
-                   </div>
-                   <button onClick={() => setSelectedCategory("all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                   {trendingProducts.map(p => <ProductCard key={p.id} product={p} />)}
-                </div>
-              </div>
-            )}
-
-            {/* ── ROW 7: DEAL OF THE DAY ── */}
-            {dealProduct && (
-              <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
-                 {/* Big Deal Item */}
-                 <div className="w-full lg:w-[40%] bg-[#C9A84C] rounded-xl p-6 shadow-sm border border-[#C9A84C]/20 flex flex-col relative overflow-hidden text-white">
-                    <div className="flex items-center justify-between mb-4 mt-2">
-                       <h2 className="text-xl font-black text-white tracking-tight">Deal of the Day</h2>
-                       <span className="px-2.5 py-1 bg-white text-[#C9A84C] text-[10px] font-black tracking-widest rounded uppercase shadow-md animate-pulse">HOT</span>
+                        <button onClick={() => setSelectedCategory("all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                        {featuredProducts.map(p => <ProductCard key={p.id} product={p} />)}
+                      </div>
                     </div>
-                    <Link href={`/product/${dealProduct.id}`} className="flex-1 group bg-white rounded-lg p-4">
-                       <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-white mb-4">
-                          <img src={dealProduct.imageUrl} alt={dealProduct.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                          {dealProduct.prices && dealProduct.originalPrices && Object.keys(dealProduct.prices)[0] && (
-                             <div className="absolute top-4 right-4 w-14 h-14 rounded-full bg-[#C9A84C] text-white flex flex-col items-center justify-center font-black leading-none shadow-lg transform rotate-12 border-2 border-white">
+                  )
+                );
+              }
+
+              // 2. Shop By Category Circles
+              if (section.type === "circles" || section.id === "shop-by-category") {
+                return (
+                  circleCats.length > 0 && (
+                    <div key={section.id} className="flex flex-col gap-[14px]">
+                      <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
+                        <div className="flex items-center gap-3">
+                          <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">{section.title || "Shop By Category"}</h2>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 snap-x hide-scrollbar">
+                        {circleCats.map((cat) => (
+                          <button
+                            key={cat.id}
+                            onClick={() => setSelectedCategory(cat.id)}
+                            className="flex flex-col items-center gap-3 flex-shrink-0 group w-24 snap-start"
+                          >
+                            <div className="w-[84px] h-[84px] rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-[#C9A84C] transition-all group-hover:shadow-lg relative">
+                              <img src={cat.img} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                            </div>
+                            <span className="font-sans text-[11px] font-bold text-gray-700 text-center group-hover:text-[#C9A84C] transition-colors leading-tight">
+                              {cat.name}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                );
+              }
+
+              // 3. Top Selling Products
+              if (section.type === "top-selling" || section.id === "top-selling") {
+                return (
+                  trendingProducts.length > 0 && (
+                    <div key={section.id} className="flex flex-col gap-[14px]">
+                      <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
+                        <div className="flex items-center gap-3">
+                          <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">{section.title || "Top Selling Products"}</h2>
+                        </div>
+                        <button onClick={() => setSelectedCategory("all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                        {trendingProducts.map(p => <ProductCard key={p.id} product={p} />)}
+                      </div>
+                    </div>
+                  )
+                );
+              }
+
+              // 4. Deal of the Day
+              if (section.type === "deal" || section.id === "deal-of-the-day") {
+                return (
+                  dealProduct && (
+                    <div key={section.id} className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+                      <div className="w-full lg:w-[40%] bg-[#C9A84C] rounded-xl p-6 shadow-sm border border-[#C9A84C]/20 flex flex-col relative overflow-hidden text-white">
+                        <div className="flex items-center justify-between mb-4 mt-2">
+                          <h2 className="text-xl font-black text-white tracking-tight">{section.title || "Deal of the Day"}</h2>
+                          <span className="px-2.5 py-1 bg-white text-[#C9A84C] text-[10px] font-black tracking-widest rounded uppercase shadow-md animate-pulse">HOT</span>
+                        </div>
+                        <Link href={`/product/${dealProduct.id}`} className="flex-1 group bg-white rounded-lg p-4">
+                          <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-white mb-4">
+                            <img src={dealProduct.imageUrl} alt={dealProduct.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            {dealProduct.prices && dealProduct.originalPrices && Object.keys(dealProduct.prices)[0] && (
+                              <div className="absolute top-4 right-4 w-14 h-14 rounded-full bg-[#C9A84C] text-white flex flex-col items-center justify-center font-black leading-none shadow-lg transform rotate-12 border-2 border-white">
                                 <span className="text-lg text-white">
                                   {Math.round(((dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]] - dealProduct.prices[Object.keys(dealProduct.prices)[0]]) / dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]]) * 100)}%
                                 </span>
                                 <span className="text-[9px] uppercase tracking-widest mt-0.5">OFF</span>
-                             </div>
-                          )}
-                       </div>
-                       <h3 className="text-lg font-bold text-gray-800 group-hover:text-[#C9A84C] transition-colors line-clamp-1">{dealProduct.name}</h3>
-                       <div className="flex flex-wrap items-baseline gap-2 mt-2">
-                          <span className="text-2xl font-black text-[#C9A84C]">Rs. {dealProduct.prices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>
-                          {dealProduct.originalPrices && <span className="text-sm text-gray-400 line-through font-medium">Rs. {dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>}
-                       </div>
-                       <div className="mt-4 w-full py-3 bg-[#C9A84C] text-white text-center rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
-                          View Deal
-                       </div>
-                    </Link>
-                 </div>
-                 
-                 {/* 2x2 Grid next to it */}
-                 <div className="w-full lg:w-[60%] grid grid-cols-2 gap-4 sm:gap-6">
-                    {dealGridProducts.map(p => <ProductCard key={p.id} product={p} />)}
-                 </div>
-              </div>
-            )}
+                              </div>
+                            )}
+                          </div>
+                          <h3 className="text-lg font-bold text-gray-800 group-hover:text-[#C9A84C] transition-colors line-clamp-1">{dealProduct.name}</h3>
+                          <div className="flex flex-wrap items-baseline gap-2 mt-2">
+                            <span className="text-2xl font-black text-[#C9A84C]">Rs. {dealProduct.prices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>
+                            {dealProduct.originalPrices && <span className="text-sm text-gray-400 line-through font-medium">Rs. {dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>}
+                          </div>
+                          <div className="mt-4 w-full py-3 bg-[#C9A84C] text-white text-center rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+                            View Deal
+                          </div>
+                        </Link>
+                      </div>
+                      <div className="w-full lg:w-[60%] grid grid-cols-2 gap-4 sm:gap-6">
+                        {dealGridProducts.map(p => <ProductCard key={p.id} product={p} />)}
+                      </div>
+                    </div>
+                  )
+                );
+              }
 
-            {/* ── ROW 8: MINI LISTS ── */}
-            <div className="bg-white rounded-xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-100">
-               <div className="md:pr-8">
-                  <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">New Arrivals</h3>
-                  <div className="flex flex-col">
-                     {newArrivals.map(p => <MiniListItem key={p.id} product={p} />)}
+              // 5. Mini Lists
+              if (section.type === "mini-lists" || section.id === "mini-lists") {
+                return (
+                  <div key={section.id} className="bg-white rounded-xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                    <div className="md:pr-8">
+                      <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">New Arrivals</h3>
+                      <div className="flex flex-col">
+                        {newArrivals.map(p => <MiniListItem key={p.id} product={p} />)}
+                      </div>
+                    </div>
+                    <div className="md:px-8 pt-6 md:pt-0">
+                      <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">Top Rated</h3>
+                      <div className="flex flex-col">
+                        {topRated.map(p => <MiniListItem key={p.id} product={p} />)}
+                      </div>
+                    </div>
+                    <div className="md:pl-8 pt-6 md:pt-0">
+                      <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">Best Sellers</h3>
+                      <div className="flex flex-col">
+                        {bestSellers.map(p => <MiniListItem key={p.id} product={p} />)}
+                      </div>
+                    </div>
                   </div>
-               </div>
-               <div className="md:px-8 pt-6 md:pt-0">
-                  <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">Top Rated</h3>
-                  <div className="flex flex-col">
-                     {topRated.map(p => <MiniListItem key={p.id} product={p} />)}
-                  </div>
-               </div>
-               <div className="md:pl-8 pt-6 md:pt-0">
-                  <h3 className="font-black text-lg text-gray-900 tracking-tight border-b-2 border-[#C9A84C] pb-2 mb-4 inline-block">Best Sellers</h3>
-                  <div className="flex flex-col">
-                     {bestSellers.map(p => <MiniListItem key={p.id} product={p} />)}
-                  </div>
-               </div>
-            </div>
+                );
+              }
 
-            {/* ── ROW 9: HALF WIDTH BANNERS ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-               <div className="rounded-xl overflow-hidden relative h-[220px] group shadow-sm flex items-center bg-[#f7f8fa]">
-                  <div className="absolute right-0 top-0 w-[50%] h-full">
-                     <img src="https://www.khandryfruits.com/storage/app/public/category/2024-12-30-67725e064e8ff.webp" alt="Almonds" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                  </div>
-                  <div className="relative z-10 p-8 flex flex-col justify-center max-w-[60%]">
-                     <span className="text-[#C9A84C] font-bold text-xs tracking-widest uppercase mb-1">Premium Quality</span>
-                     <h3 className="text-3xl font-black text-gray-900 mb-4">Fresh Almonds</h3>
-                     <button onClick={() => setSelectedCategory("almonds")} className="self-start text-xs font-bold bg-[#C9A84C] text-white px-5 py-2.5 rounded hover:bg-[#007033] transition-colors">SHOP NOW</button>
-                  </div>
-               </div>
-               <div className="rounded-xl overflow-hidden relative h-[220px] group shadow-sm flex items-center bg-[#f7f8fa]">
-                  <div className="absolute right-0 top-0 w-[50%] h-full">
-                     <img src="https://www.khandryfruits.com/storage/app/public/category/2024-12-30-67727330c1a9c.webp" alt="Cashews" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                  </div>
-                  <div className="relative z-10 p-8 flex flex-col justify-center max-w-[60%]">
-                     <span className="text-[#C9A84C] font-bold text-xs tracking-widest uppercase mb-1">Crunchy & Tasty</span>
-                     <h3 className="text-3xl font-black text-gray-900 mb-4">Roasted Cashews</h3>
-                     <button onClick={() => setSelectedCategory("cashews")} className="self-start text-xs font-bold bg-[#C9A84C] text-white px-5 py-2.5 rounded hover:bg-[#007033] transition-colors">SHOP NOW</button>
-                  </div>
-               </div>
-            </div>
-
-            {/* ── EXISTING CMS SECTIONS ── */}
-            {sections.filter(s => s.visible).map((section) => (
-              section.products.length > 0 && (
+              // 6. Category / New Product Grid Sections
+              if (!section.products.length) return null;
+              return (
                 <div key={section.id} className="flex flex-col gap-[14px]">
                   <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
-                     <div className="flex items-center gap-3">
-                       <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">{section.title}</h2>
-                     </div>
-                     <button onClick={() => setSelectedCategory(section.categoryId || "all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-xl sm:text-2xl font-black text-[#C9A84C] tracking-tight border-b-2 border-[#C9A84C] pb-2 -mb-[9px]">{section.title}</h2>
+                    </div>
+                    <button onClick={() => setSelectedCategory(section.categoryId || "all")} className="text-[11px] font-bold text-[#C9A84C] flex items-center gap-1 hover:underline uppercase tracking-wider transition-colors">VIEW ALL <ArrowRight size={14}/></button>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                     {section.products.slice(0, 5).map(p => <ProductCard key={p.id} product={p} />)}
+                    {section.products.slice(0, 5).map(p => <ProductCard key={p.id} product={p} />)}
                   </div>
                 </div>
-              )
-            ))}
-
+              );
+            })}
           </div>
         )}
       </div>
