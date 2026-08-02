@@ -14,14 +14,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 if (isset($_GET['action']) && $_GET['action'] === 'sync') {
     $rawUrl = "https://raw.githubusercontent.com/gianteyestech/idealdryfruit-com/main/hostinger_upload.php";
     $latestCode = false;
+    $curlErr = "";
 
     if (function_exists('curl_init')) {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $rawUrl);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         $latestCode = curl_exec($ch);
+        if (curl_errno($ch)) {
+            $curlErr = curl_error($ch);
+        }
         curl_close($ch);
     } else {
         $opts = ['http' => ['header' => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\r\n"]];
@@ -37,7 +43,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'sync') {
     } else {
         http_response_code(500);
         header("Content-Type: application/json");
-        echo json_encode(["error" => "Failed to fetch latest code from GitHub. Make sure repository is public or file URL is accessible."]);
+        echo json_encode([
+            "error" => "Failed to fetch latest code from GitHub. " . ($curlErr ? "cURL Error: " . $curlErr : "Ensure GitHub repository is public or raw URL is accessible.")
+        ]);
         exit();
     }
 }
