@@ -117,6 +117,7 @@ export default function AdminCategoriesPage() {
                 <ImageUploader
                   label="Category Icon/Image"
                   value={cat.img}
+                  folder="categories"
                   onChange={(url) => updateCircle(i, "img", url)}
                   placeholder="Upload category icon image..."
                 />
