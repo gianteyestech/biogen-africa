@@ -36,13 +36,13 @@ const FAQ_DATA: FAQItem[] = [
     id: "faq-3",
     category: "Orders & Payments",
     question: "Can I place a wholesale or corporate bulk gift order?",
-    answer: "Absolutely. We specialize in custom corporate gifting boxes, wedding giveaways, and bulk dry fruit supplies. Contact our team directly on WhatsApp (+92 301 3060173) or email info@idealdryfruit.com for discounted bulk rates."
+    answer: "Absolutely. We specialize in custom corporate gifting boxes, wedding giveaways, and bulk dry fruit supplies. Contact our team directly via email at info@idealdryfruit.com or through our Contact Helpdesk for discounted bulk rates."
   },
   {
     id: "faq-4",
     category: "Orders & Payments",
     question: "Can I modify or cancel my order after placing it?",
-    answer: "You can modify or cancel your order within 2 hours of placing it by contacting our support hotline (0301-3060173) or messaging us on WhatsApp. Once an order is dispatched with the courier, cancellations are subject to our cancellation policy."
+    answer: "You can modify or cancel your order within 2 hours of placing it by reaching out via email or through our Contact Helpdesk page. Once an order is dispatched with the courier, cancellations are subject to our cancellation policy."
   },
 
   // Category: Shipping & Delivery
@@ -90,7 +90,7 @@ const FAQ_DATA: FAQItem[] = [
     id: "faq-10",
     category: "Returns & Refund Policy",
     question: "What if I receive a damaged or incorrect package?",
-    answer: "If your package arrives damaged or contains the wrong item, please notify us within 24 hours of delivery with photos/videos via WhatsApp (0301-3060173). We will dispatch an immediate free replacement."
+    answer: "If your package arrives damaged or contains the wrong item, please notify us within 24 hours of delivery with photos/videos via email or through our Contact Helpdesk. We will dispatch an immediate free replacement."
   },
   {
     id: "faq-11",

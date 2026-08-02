@@ -731,20 +731,19 @@ export default function Header({
               ))}
             </nav>
 
-            {/* Right Call Support Hotline details */}
+            {/* Right Track Order & Help Link */}
             <div className="hidden lg:flex items-center gap-3">
-              <a href={`tel:${BRAND.contact.rawNumber}`} className="flex items-center gap-2.5 group">
+              <Link href="/track-order" className="flex items-center gap-2.5 group">
                 <div className="w-7 h-7 rounded-full bg-[#C9A227]/10 flex items-center justify-center border border-[#C9A227]/30 text-[#C9A227] relative transition-transform duration-300 group-hover:scale-110">
-                  <span className="animate-ping absolute inset-0 rounded-full bg-[#C9A227]/30 opacity-75"></span>
-                  <Phone size={12} className="relative z-10 animate-pulse text-[#C9A227]" />
+                  <Package size={12} className="relative z-10 text-[#C9A227]" />
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="text-[8px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Support Hotline</span>
+                  <span className="text-[8px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Order Status</span>
                   <span className="text-[11px] font-bold text-gray-800 group-hover:text-[#C9A227] transition-colors">
-                    {BRAND.contact.formattedNumber}
+                    Track Order
                   </span>
                 </div>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
