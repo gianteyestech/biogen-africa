@@ -91,14 +91,16 @@ export async function POST(req: Request) {
         to: customerEmail,
         subject: `Order Confirmation #${orderNumber} — Ideal Dry Fruit`,
         html: emailHtml,
+        channel: "orders",
       }).catch((e) => console.error("Customer Email Error:", e));
     }
 
     // Admin Alert Email
-    const adminEmail = process.env.ADMIN_EMAIL || "info@idealdryfruit.com";
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@idealdryfruit.com";
     sendEmail({
       to: adminEmail,
       subject: `🚨 New Order ${orderNumber} (Rs. ${totalAmount})`,
+      channel: "admin",
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px;">
           <h2>New Order Received!</h2>

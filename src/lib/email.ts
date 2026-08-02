@@ -3,53 +3,56 @@ import nodemailer from "nodemailer";
 
 const SMTP_HOST = process.env.SMTP_HOST || "smtp.hostinger.com";
 const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
-const SMTP_USER = process.env.SMTP_USER || "orders@idealdryfruit.com";
-const SMTP_PASS = process.env.SMTP_PASS || "";
-const SMTP_FROM = process.env.SMTP_FROM || `"Ideal Dry Fruit" <${SMTP_USER}>`;
 
-// Create reusable Nodemailer transporter using Hostinger SMTP
-const transporter = nodemailer.createTransport({
-  host: SMTP_HOST,
-  port: SMTP_PORT,
-  secure: SMTP_PORT === 465, // true for port 465 (SSL)
-  auth: {
-    user: SMTP_USER,
-    pass: SMTP_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false, // Prevents self-signed cert issues on hosting environments
-  },
-});
+// Orders Sender Account
+const ORDERS_USER = process.env.ORDERS_SMTP_USER || process.env.SMTP_USER || "orders@idealdryfruit.com";
+const ORDERS_PASS = process.env.ORDERS_SMTP_PASS || process.env.SMTP_PASS || "Abubakar1@026";
+
+// Admin System Sender Account
+const ADMIN_USER = process.env.ADMIN_SMTP_USER || "admin@idealdryfruit.com";
+const ADMIN_PASS = process.env.ADMIN_SMTP_PASS || "AbubakarAdmin@026";
+
+function createTransporter(user: string, pass: string) {
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: SMTP_PORT === 465,
+    auth: { user, pass },
+    tls: { rejectUnauthorized: false },
+  });
+}
+
+const ordersTransporter = createTransporter(ORDERS_USER, ORDERS_PASS);
+const adminTransporter = createTransporter(ADMIN_USER, ADMIN_PASS);
 
 export interface SendEmailOptions {
   to: string;
   subject: string;
   html: string;
   text?: string;
+  channel?: "orders" | "admin";
 }
 
 /**
  * Utility to send transactional emails via Hostinger Webmail SMTP
  */
-export async function sendEmail({ to, subject, html, text }: SendEmailOptions) {
-  if (!SMTP_PASS) {
-    console.warn("[Email Utility] SMTP_PASS is missing in environment variables. Email not sent.");
-    return { success: false, error: "SMTP password missing" };
-  }
+export async function sendEmail({ to, subject, html, text, channel = "admin" }: SendEmailOptions) {
+  const targetTransporter = channel === "orders" ? ordersTransporter : adminTransporter;
+  const fromAddress = channel === "orders" ? `"Ideal Dry Fruit Orders" <${ORDERS_USER}>` : `"Ideal Dry Fruit Admin" <${ADMIN_USER}>`;
 
   try {
-    const info = await transporter.sendMail({
-      from: SMTP_FROM,
+    const info = await targetTransporter.sendMail({
+      from: fromAddress,
       to,
       subject,
       text: text || subject,
       html,
     });
 
-    console.log("[Email Utility] Message sent successfully: %s", info.messageId);
+    console.log(`[Email Utility - ${channel}] Message sent: %s`, info.messageId);
     return { success: true, messageId: info.messageId };
   } catch (error: unknown) {
-    console.error("[Email Utility] Failed to send email:", error);
+    console.error(`[Email Utility - ${channel}] Failed:`, error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Unknown SMTP error",
