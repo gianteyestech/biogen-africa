@@ -3,6 +3,7 @@ import { useState, useTransition, useEffect } from "react";
 import type { CMSProduct, CMSCategory } from "@/lib/cms-types";
 import { actionCreateProduct, actionUpdateProduct, actionDeleteProduct, actionGetProducts, actionGetCategories } from "../actions";
 import { Plus, Search, Pencil, Trash2, X, Check, Package } from "lucide-react";
+import ImageUploader from "@/components/admin/ImageUploader";
 
 const goldGrad = "linear-gradient(135deg, #F0C040 0%, #C9A84C 55%, #B8922B 100%)";
 const goldText: React.CSSProperties = {
@@ -97,11 +98,15 @@ function ProductForm({
   const inputCls = "w-full px-3 py-2.5 bg-[#111] border border-gray-700 rounded-xl text-white text-sm outline-none focus:border-[#C9A84C] transition-all placeholder-gray-600";
   const labelCls = "block text-xs font-bold uppercase tracking-widest text-gray-400 mb-1.5";
 
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl || "");
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
         <div className="bg-red-950/50 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-xl">{error}</div>
       )}
+
+      <input type="hidden" name="imageUrl" value={imageUrl} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -135,10 +140,12 @@ function ProductForm({
           placeholder="Product description..." className={inputCls + " resize-none"} />
       </div>
 
-      <div>
-        <label className={labelCls}>Image URL</label>
-        <input name="imageUrl" defaultValue={initial?.imageUrl || ""} placeholder="https://..." className={inputCls} />
-      </div>
+      <ImageUploader
+        label="Product Image"
+        value={imageUrl}
+        onChange={setImageUrl}
+        placeholder="Upload product image or choose from gallery..."
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <PriceEditor label="Prices" value={prices} onChange={setPrices} />
