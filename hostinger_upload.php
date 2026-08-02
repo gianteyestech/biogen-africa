@@ -11,11 +11,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Secret key to verify requests from Vercel Next.js backend
 $SECRET_KEY = "idealdryfruit_media_secret_2026_change_me";
 
-// Verify secret header
-$authHeader = isset($_SERVER['HTTP_X_UPLOAD_SECRET']) ? $_SERVER['HTTP_X_UPLOAD_SECRET'] : '';
+// Verify secret header across different PHP/Nginx/Apache configurations
+$authHeader = '';
+if (isset($_SERVER['HTTP_X_UPLOAD_SECRET'])) {
+    $authHeader = $_SERVER['HTTP_X_UPLOAD_SECRET'];
+} else if (function_exists('apache_request_headers')) {
+    $headers = apache_request_headers();
+    if (isset($headers['X-Upload-Secret'])) {
+        $authHeader = $headers['X-Upload-Secret'];
+    } else if (isset($headers['x-upload-secret'])) {
+        $authHeader = $headers['x-upload-secret'];
+    }
+}
 
-if ($authHeader !== $SECRET_KEY) {
+if (!empty($SECRET_KEY) && $authHeader !== $SECRET_KEY) {
     http_response_code(401);
+    header("Content-Type: application/json");
     echo json_encode(["error" => "Unauthorized request to media server"]);
     exit();
 }
