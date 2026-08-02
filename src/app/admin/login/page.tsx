@@ -26,9 +26,13 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email: resetEmail }),
       });
       const data = await res.json();
-      setForgotStatus(data.message || "Reset link sent!");
-    } catch {
-      setForgotStatus("Failed to send reset link.");
+      if (!res.ok) {
+        setForgotStatus(`❌ ${data.error || "Failed to send reset link."}`);
+      } else {
+        setForgotStatus(`✅ ${data.message || "Reset link sent!"}`);
+      }
+    } catch (err: any) {
+      setForgotStatus(`❌ ${err.message || "Network error. Failed to send reset link."}`);
     } finally {
       setSendingReset(false);
     }
