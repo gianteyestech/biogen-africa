@@ -8,6 +8,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTO-UPDATE MECHANISM (Syncs code directly from GitHub if updated)
+// ─────────────────────────────────────────────────────────────────────────────
+if (isset($_GET['action']) && $_GET['action'] === 'sync') {
+    $rawUrl = "https://raw.githubusercontent.com/gianteyestech/idealdryfruit-com/main/hostinger_upload.php";
+    $latestCode = @file_get_contents($rawUrl);
+    if ($latestCode && strpos($latestCode, '<?php') !== false) {
+        file_put_contents(__FILE__, $latestCode);
+        header("Content-Type: application/json");
+        echo json_encode(["success" => true, "message" => "Hostinger upload.php self-updated to latest GitHub version!"]);
+        exit();
+    } else {
+        http_response_code(500);
+        echo json_encode(["error" => "Failed to fetch latest code from GitHub."]);
+        exit();
+    }
+}
+
 // Secret key to verify requests from Vercel Next.js backend
 $SECRET_KEY = "idealdryfruit_media_secret_2026_change_me";
 
