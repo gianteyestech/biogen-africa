@@ -76,10 +76,9 @@ export async function POST(req: Request) {
       }
     }
 
-    // 4. Generate Short & Clean SEO Filename
+    // 4. Generate Shein & Temu Enterprise Filename (Timestamp ID + Product Slug + Size Tag)
     let originalName = path.basename(file.name, path.extname(file.name)).toLowerCase();
 
-    // Check if filename is a browser temporary blob name (e.g. file-00000000f5ac81fab18eda20d...)
     const isBlobHash = /^file-[0-9a-f]{8,}/i.test(originalName) || /^blob-[0-9a-f]{8,}/i.test(originalName);
 
     let cleanSlug = "";
@@ -93,11 +92,11 @@ export async function POST(req: Request) {
       cleanSlug = "ideal-dry-fruit";
     }
 
-    // Keep it concise (max 25 chars for slug)
-    cleanSlug = cleanSlug.slice(0, 25).replace(/-+$/g, "");
+    cleanSlug = cleanSlug.slice(0, 20).replace(/-+$/g, "");
 
-    const shortId = Math.random().toString(36).substring(2, 6);
-    const filename = `${cleanSlug}-${shortId}${finalExt}`;
+    // Shein/Temu High-Scale Industrial Format: Unix Timestamp (10-digit) + Clean Keyword Slug + Resolution Tag
+    const epochSec = Math.floor(Date.now() / 1000);
+    const filename = `${epochSec}_${cleanSlug}_800x${finalExt}`;
 
     // 5. Save to Hostinger Subdomain or Local Storage
     const hostingerMediaUrl = process.env.HOSTINGER_MEDIA_URL || "https://media.idealdryfruit.com/upload.php";
