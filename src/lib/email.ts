@@ -1,0 +1,115 @@
+import "server-only";
+import nodemailer from "nodemailer";
+
+const SMTP_HOST = process.env.SMTP_HOST || "smtp.hostinger.com";
+const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
+const SMTP_USER = process.env.SMTP_USER || "orders@idealdryfruit.com";
+const SMTP_PASS = process.env.SMTP_PASS || "";
+const SMTP_FROM = process.env.SMTP_FROM || `"Ideal Dry Fruit" <${SMTP_USER}>`;
+
+// Create reusable Nodemailer transporter using Hostinger SMTP
+const transporter = nodemailer.createTransport({
+  host: SMTP_HOST,
+  port: SMTP_PORT,
+  secure: SMTP_PORT === 465, // true for port 465 (SSL)
+  auth: {
+    user: SMTP_USER,
+    pass: SMTP_PASS,
+  },
+  tls: {
+    rejectUnauthorized: false, // Prevents self-signed cert issues on hosting environments
+  },
+});
+
+export interface SendEmailOptions {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+}
+
+/**
+ * Utility to send transactional emails via Hostinger Webmail SMTP
+ */
+export async function sendEmail({ to, subject, html, text }: SendEmailOptions) {
+  if (!SMTP_PASS) {
+    console.warn("[Email Utility] SMTP_PASS is missing in environment variables. Email not sent.");
+    return { success: false, error: "SMTP password missing" };
+  }
+
+  try {
+    const info = await transporter.sendMail({
+      from: SMTP_FROM,
+      to,
+      subject,
+      text: text || subject,
+      html,
+    });
+
+    console.log("[Email Utility] Message sent successfully: %s", info.messageId);
+    return { success: true, messageId: info.messageId };
+  } catch (error: unknown) {
+    console.error("[Email Utility] Failed to send email:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown SMTP error",
+    };
+  }
+}
+
+/**
+ * Standard Order Confirmation Email Template
+ */
+export function generateOrderConfirmationHTML(order: {
+  id: string;
+  customerName: string;
+  totalAmount: number;
+  items: { name: string; weight: string; qty: number; price: number }[];
+}) {
+  const itemsRows = order.items
+    .map(
+      (item) => `
+    <tr>
+      <td style="padding: 10px; border-bottom: 1px solid #eee;">${item.name} (${item.weight})</td>
+      <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${item.qty}</td>
+      <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">Rs. ${item.price * item.qty}</td>
+    </tr>
+  `
+    )
+    .join("");
+
+  return `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #0A0A0A; padding: 24px; text-align: center; color: #C9A84C;">
+        <h1 style="margin: 0; font-size: 24px;">Ideal Dry Fruit</h1>
+        <p style="margin: 4px 0 0 0; color: #A1A1AA; font-size: 14px;">Order Confirmation #${order.id}</p>
+      </div>
+      
+      <div style="padding: 24px; color: #333;">
+        <h2 style="font-size: 18px; margin-top: 0;">Thank you for your order, ${order.customerName}!</h2>
+        <p>We have received your order and are getting it ready for shipment.</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+          <thead>
+            <tr style="background-color: #f8f8f8; text-align: left;">
+              <th style="padding: 10px;">Item</th>
+              <th style="padding: 10px; text-align: center;">Qty</th>
+              <th style="padding: 10px; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsRows}
+          </tbody>
+        </table>
+        
+        <div style="margin-top: 20px; text-align: right; font-size: 18px; font-weight: bold; color: #0A0A0A;">
+          Grand Total: <span style="color: #C9A84C;">Rs. ${order.totalAmount}</span>
+        </div>
+      </div>
+      
+      <div style="background-color: #f4f4f5; padding: 16px; text-align: center; font-size: 12px; color: #71717A;">
+        If you have any questions, contact us at info@idealdryfruit.com or WhatsApp.
+      </div>
+    </div>
+  `;
+}
