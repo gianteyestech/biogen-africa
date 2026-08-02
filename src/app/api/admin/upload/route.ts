@@ -97,7 +97,8 @@ export async function POST(req: Request) {
 
     // Shein/Temu High-Scale Industrial Format: Unix Timestamp (10-digit) + Clean Keyword Slug + Resolution Tag
     const epochSec = Math.floor(Date.now() / 1000);
-    const filename = `${epochSec}_${cleanSlug}_800x${finalExt}`;
+    const sizeTag = requestedFolder === "category" ? "500x" : requestedFolder === "banners" ? "1200x" : "800x";
+    const filename = `${epochSec}_${cleanSlug}_${sizeTag}${finalExt}`;
 
     // 5. Save to Hostinger Subdomain or Local Storage
     const hostingerMediaUrl = process.env.HOSTINGER_MEDIA_URL || "https://media.idealdryfruit.com/upload.php";

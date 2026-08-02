@@ -15,7 +15,7 @@ interface ImageUploaderProps {
   value: string;
   onChange: (url: string) => void;
   placeholder?: string;
-  folder?: "products" | "banners" | "categories" | "site";
+  folder?: "products" | "banners" | "category" | "site";
 }
 
 export default function ImageUploader({
