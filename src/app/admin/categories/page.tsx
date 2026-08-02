@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
+import ImageUploader from "@/components/admin/ImageUploader";
 import type { CMSCategoriesFile, CMSCategory, CMSCircleCat } from "@/lib/cms-types";
 import { actionUpdateCategories, actionGetCategories } from "../actions";
 import { Plus, Trash2, Save, Check } from "lucide-react";
@@ -113,8 +114,12 @@ export default function AdminCategoriesPage() {
                 <input value={cat.name} onChange={e => updateCircle(i, "name", e.target.value)} className={inputCls} />
               </div>
               <div className="col-span-4">
-                <label className={labelCls}>Image URL</label>
-                <input value={cat.img} onChange={e => updateCircle(i, "img", e.target.value)} className={inputCls} />
+                <ImageUploader
+                  label="Category Icon/Image"
+                  value={cat.img}
+                  onChange={(url) => updateCircle(i, "img", url)}
+                  placeholder="Upload category icon image..."
+                />
               </div>
               <button onClick={() => setData({ ...data, circleCats: data.circleCats.filter((_, j) => j !== i) })}
                 className="col-start-4 p-2 rounded-lg text-red-400 hover:bg-red-950/30 transition-colors self-start mt-6">

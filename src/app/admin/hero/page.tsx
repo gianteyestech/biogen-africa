@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
+import ImageUploader from "@/components/admin/ImageUploader";
 import type { CMSHeroSlide } from "@/lib/cms-types";
 import { actionUpdateHeroSlides, actionGetHeroSlides } from "../actions";
 import { Plus, Trash2, Save, Check } from "lucide-react";
@@ -108,9 +109,13 @@ export default function AdminHeroPage() {
                 <label className={labelCls}>Subtitle</label>
                 <input value={slide.subtitle} onChange={e => update(slide.id, "subtitle", e.target.value)} className={inputCls} />
               </div>
-              <div>
-                <label className={labelCls}>Image URL</label>
-                <input value={slide.img} onChange={e => update(slide.id, "img", e.target.value)} className={inputCls} />
+              <div className="col-span-2">
+                <ImageUploader
+                  label="Slide Image (Auto WebP & Hostinger Storage)"
+                  value={slide.img}
+                  onChange={(url) => update(slide.id, "img", url)}
+                  placeholder="Upload slide banner image or enter URL..."
+                />
               </div>
               <div>
                 <label className={labelCls}>Background CSS Gradient</label>
