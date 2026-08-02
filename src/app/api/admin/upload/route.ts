@@ -76,22 +76,25 @@ export async function POST(req: Request) {
       }
     }
 
-    // 4. Generate Short & Elegant SEO Filename
+    // 4. Generate Short & Clean SEO Filename
     let originalName = path.basename(file.name, path.extname(file.name)).toLowerCase();
 
-    // Strip out generic file hashes like "file-0000000041348230bab8bda9e6e6e27e" or random numbers
-    originalName = originalName
-      .replace(/^file-[0-9a-f]{16,}/gi, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    // Check if filename is a browser temporary blob name (e.g. file-00000000f5ac81fab18eda20d...)
+    const isBlobHash = /^file-[0-9a-f]{8,}/i.test(originalName) || /^blob-[0-9a-f]{8,}/i.test(originalName);
 
-    let cleanSlug = originalName;
-    if (!cleanSlug || cleanSlug.length < 3 || cleanSlug.startsWith("whatsapp") || cleanSlug.startsWith("img-")) {
-      cleanSlug = "product-image";
+    let cleanSlug = "";
+    if (!isBlobHash) {
+      cleanSlug = originalName
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
     }
 
-    // Keep it concise (max 30 chars for slug)
-    cleanSlug = cleanSlug.slice(0, 30).replace(/-+$/g, "");
+    if (!cleanSlug || cleanSlug.length < 3 || cleanSlug.startsWith("whatsapp") || cleanSlug.startsWith("img-")) {
+      cleanSlug = "ideal-dry-fruit";
+    }
+
+    // Keep it concise (max 25 chars for slug)
+    cleanSlug = cleanSlug.slice(0, 25).replace(/-+$/g, "");
 
     const shortId = Math.random().toString(36).substring(2, 6);
     const filename = `${cleanSlug}-${shortId}${finalExt}`;
