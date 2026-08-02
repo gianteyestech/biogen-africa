@@ -310,3 +310,35 @@ export async function updateAdminPassword(currentPassword: string, newPassword: 
   }
 }
 
+export async function resetAdminPasswordDirect(newPassword: string): Promise<{ success: boolean; message: string }> {
+  if (newPassword.length < 6) {
+    return { success: false, message: "New password must be at least 6 characters long." };
+  }
+
+  const dbOk = await ensureTable();
+  if (!dbOk || !isDbAvailable) {
+    return { success: false, message: "Database unavailable." };
+  }
+
+  try {
+    const newHash = await bcrypt.hash(newPassword, 10);
+    const [rows] = await pool.query<any[]>("SELECT id FROM admin_users ORDER BY id ASC LIMIT 1");
+
+    if (rows && rows.length > 0) {
+      await pool.query("UPDATE admin_users SET password_hash = ? WHERE id = ?", [newHash, rows[0].id]);
+    } else {
+      const defaultEmail = process.env.ADMIN_EMAIL || "info@idealdryfruit.com";
+      await pool.query("INSERT INTO admin_users (email, password_hash, name) VALUES (?, ?, ?)", [
+        defaultEmail,
+        newHash,
+        "Super Admin",
+      ]);
+    }
+
+    return { success: true, message: "Password reset successfully!" };
+  } catch (err: any) {
+    console.error("[CMS Auth] Failed to reset password:", err);
+    return { success: false, message: err.message || "Failed to reset password." };
+  }
+}
+

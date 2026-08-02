@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useState, useActionState } from "react";
 import { adminLogin } from "../actions";
 import Image from "next/image";
 
@@ -9,6 +9,30 @@ type LoginState = { error?: string } | null;
 
 export default function AdminLoginPage() {
   const [state, action, pending] = useActionState<LoginState, FormData>(adminLogin, null);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [sendingReset, setSendingReset] = useState(false);
+  const [forgotStatus, setForgotStatus] = useState("");
+
+  const handleSendReset = async () => {
+    if (!resetEmail) return;
+    setSendingReset(true);
+    setForgotStatus("");
+
+    try {
+      const res = await fetch("/api/admin/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail }),
+      });
+      const data = await res.json();
+      setForgotStatus(data.message || "Reset link sent!");
+    } catch {
+      setForgotStatus("Failed to send reset link.");
+    } finally {
+      setSendingReset(false);
+    }
+  };
 
   return (
     <div
@@ -16,10 +40,14 @@ export default function AdminLoginPage() {
       style={{ background: "linear-gradient(135deg, #0D0D0D 0%, #1a1400 50%, #0D0D0D 100%)" }}
     >
       {/* Background pattern */}
-      <div className="absolute inset-0 opacity-5" style={{
-        backgroundImage: "radial-gradient(circle at 25% 25%, #C9A84C 1px, transparent 1px), radial-gradient(circle at 75% 75%, #C9A84C 1px, transparent 1px)",
-        backgroundSize: "60px 60px"
-      }} />
+      <div
+        className="absolute inset-0 opacity-5"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 25% 25%, #C9A84C 1px, transparent 1px), radial-gradient(circle at 75% 75%, #C9A84C 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+        }}
+      />
 
       <div className="relative w-full max-w-md">
         {/* Card */}
@@ -44,9 +72,18 @@ export default function AdminLoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">
-                Admin Password
-              </label>
+              <div className="flex items-center justify-between text-xs mb-2">
+                <label className="block text-xs font-bold uppercase tracking-widest text-gray-400">
+                  Admin Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setForgotOpen(true)}
+                  className="text-[#C9A84C] hover:underline font-semibold"
+                >
+                  Forgot Password?
+                </button>
+              </div>
               <input
                 type="password"
                 name="password"
@@ -80,6 +117,51 @@ export default function AdminLoginPage() {
           </form>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      {forgotOpen && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#181818] border border-[#C9A84C]/30 rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-white">Reset Admin Password</h3>
+            <p className="text-xs text-gray-400">
+              Enter your registered admin email address (<span className="text-white font-mono">info@idealdryfruit.com</span>) to receive a password reset link.
+            </p>
+
+            {forgotStatus && (
+              <p className="text-xs text-[#C9A84C] bg-[#C9A84C]/10 p-3 rounded-xl border border-[#C9A84C]/20">
+                {forgotStatus}
+              </p>
+            )}
+
+            <input
+              type="email"
+              placeholder="info@idealdryfruit.com"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              className="w-full px-4 py-3 bg-[#111] border border-gray-700 rounded-xl text-white outline-none focus:border-[#C9A84C] text-sm"
+            />
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setForgotOpen(false)}
+                className="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 text-white rounded-xl text-xs font-bold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={sendingReset}
+                onClick={handleSendReset}
+                className="flex-1 py-2.5 text-[#0D0D0D] rounded-xl text-xs font-bold transition-colors"
+                style={{ background: goldGrad }}
+              >
+                {sendingReset ? "Sending..." : "Send Reset Link"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
