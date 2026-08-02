@@ -31,26 +31,38 @@ if (!empty($SECRET_KEY) && $authHeader !== $SECRET_KEY) {
     exit();
 }
 
+// Recursive file scanner for GET media listing
+function scanMediaRecursive($dir, $baseUrl) {
+    $files = [];
+    if (!is_dir($dir)) return $files;
+    
+    $items = array_diff(scandir($dir), array('.', '..'));
+    foreach ($items as $item) {
+        $path = $dir . '/' . $item;
+        if (is_dir($path)) {
+            $files = array_merge($files, scanMediaRecursive($path, $baseUrl));
+        } else if (is_file($path) && preg_match('/\.(jpg|jpeg|png|webp|avif|gif|svg)$/i', $item)) {
+            $relPath = ltrim(str_replace(__DIR__, '', $path), '/\\');
+            $relPathUrl = str_replace('\\', '/', $relPath);
+            $files[] = [
+                "filename" => $item,
+                "url" => $baseUrl . '/' . $relPathUrl,
+                "size" => filesize($path),
+                "createdAt" => filemtime($path) * 1000
+            ];
+        }
+    }
+    return $files;
+}
+
 // Handle GET list of media files
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $uploadDir = __DIR__ . '/uploads/';
-    $files = [];
-    if (is_dir($uploadDir)) {
-        $scanned = array_diff(scandir($uploadDir), array('.', '..'));
-        foreach ($scanned as $file) {
-            $filePath = $uploadDir . $file;
-            if (is_file($filePath)) {
-                $files[] = [
-                    "filename" => $file,
-                    "url" => "https://media.idealdryfruit.com/uploads/" . $file,
-                    "size" => filesize($filePath),
-                    "createdAt" => filemtime($filePath) * 1000
-                ];
-            }
-        }
-    }
+    $baseUrl = "https://media.idealdryfruit.com";
+    $media = scanMediaRecursive($uploadDir, $baseUrl);
+
     header("Content-Type: application/json");
-    echo json_encode(["success" => true, "media" => array_values($files)]);
+    echo json_encode(["success" => true, "media" => array_values($media)]);
     exit();
 }
 
@@ -69,7 +81,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    $uploadDir = __DIR__ . '/uploads/';
+    // Enterprise Date & Folder Partitioning: /uploads/products/2026/08/
+    $year = date('Y');
+    $month = date('m');
+    $folderType = isset($_POST['folder']) ? preg_replace('/[^a-[#a-zA-Z0-9_-]/', '', $_POST['folder']) : 'products';
+    
+    $relSubPath = "uploads/{$folderType}/{$year}/{$month}/";
+    $uploadDir = __DIR__ . '/' . $relSubPath;
+
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0755, true);
     }
@@ -78,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $targetPath = $uploadDir . $customFilename;
 
     if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-        $publicUrl = "https://media.idealdryfruit.com/uploads/" . $customFilename;
+        $publicUrl = "https://media.idealdryfruit.com/" . $relSubPath . $customFilename;
         header("Content-Type: application/json");
         echo json_encode([
             "success" => true,

@@ -106,12 +106,13 @@ export async function POST(req: Request) {
     let publicUrl = `/uploads/${filename}`;
 
     try {
-      // Create FormData to send to Hostinger upload script
+      // Create FormData to send to Hostinger upload script with folder partitioning
       const remoteFormData = new FormData();
       const uint8Array = new Uint8Array(finalBuffer);
       const blob = new Blob([uint8Array], { type: finalMime });
       remoteFormData.append("file", blob, filename);
       remoteFormData.append("filename", filename);
+      remoteFormData.append("folder", "products");
 
       const hostingerRes = await fetch(hostingerMediaUrl, {
         method: "POST",
