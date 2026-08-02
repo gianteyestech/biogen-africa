@@ -87,7 +87,7 @@ export async function POST(req: Request) {
         })),
       });
 
-      sendEmail({
+      await sendEmail({
         to: customerEmail,
         subject: `Order Confirmation #${orderNumber} — Ideal Dry Fruit`,
         html: emailHtml,
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
 
     // Admin Alert Email
     const adminEmail = process.env.ADMIN_EMAIL || "admin@idealdryfruit.com";
-    sendEmail({
+    await sendEmail({
       to: adminEmail,
       subject: `🚨 New Order ${orderNumber} (Rs. ${totalAmount})`,
       channel: "admin",
