@@ -12,6 +12,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // AUTO-UPDATE MECHANISM (Syncs code directly from GitHub if updated)
 // ─────────────────────────────────────────────────────────────────────────────
 if (isset($_GET['action']) && $_GET['action'] === 'sync') {
+    // 1. Direct POST Push Sync (Most Secure & Works even for Private Repos)
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = file_get_contents('php://input');
+        $json = json_decode($input, true);
+        $pushedCode = isset($json['code']) ? $json['code'] : (isset($_POST['code']) ? $_POST['code'] : '');
+        $token = isset($_SERVER['HTTP_X_UPLOAD_SECRET']) ? $_SERVER['HTTP_X_UPLOAD_SECRET'] : (isset($_GET['token']) ? $_GET['token'] : '');
+
+        if ($token !== $SECRET_KEY) {
+            http_response_code(401);
+            header("Content-Type: application/json");
+            echo json_encode(["error" => "Unauthorized sync request"]);
+            exit();
+        }
+
+        if (!empty($pushedCode) && strpos($pushedCode, '<?php') !== false) {
+            file_put_contents(__FILE__, $pushedCode);
+            header("Content-Type: application/json");
+            echo json_encode(["success" => true, "message" => "Hostinger upload.php updated via direct push sync!"]);
+            exit();
+        }
+    }
+
+    // 2. GET Pull Sync from GitHub Raw
     $rawUrl = "https://raw.githubusercontent.com/gianteyestech/idealdryfruit-com/main/hostinger_upload.php";
     $latestCode = false;
     $curlErr = "";
@@ -44,7 +67,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'sync') {
         http_response_code(500);
         header("Content-Type: application/json");
         echo json_encode([
-            "error" => "Failed to fetch latest code from GitHub. " . ($curlErr ? "cURL Error: " . $curlErr : "Ensure GitHub repository is public or raw URL is accessible.")
+            "error" => "GitHub Raw URL is private/inaccessible. You can push updates using POST sync or make GitHub repo public."
         ]);
         exit();
     }
