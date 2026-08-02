@@ -143,6 +143,7 @@ function ProductForm({
       <ImageUploader
         label="Product Image"
         value={imageUrl}
+        folder="products"
         onChange={setImageUrl}
         placeholder="Upload product image or choose from gallery..."
       />
