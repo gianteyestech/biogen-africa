@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     const resetUrl = `${origin}/admin/reset-password?token=${token}`;
 
     // Send email using Hostinger Webmail SMTP
-    await sendEmail({
+    const emailResult = await sendEmail({
       to: adminEmail,
       subject: "🔒 Admin Password Reset — Ideal Dry Fruit",
       html: `
@@ -50,9 +50,16 @@ export async function POST(req: Request) {
       `,
     });
 
+    if (!emailResult.success) {
+      return NextResponse.json(
+        { error: `Email Delivery Failed: ${emailResult.error}` },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
-      message: "If that email matches the admin account, a password reset link has been sent.",
+      message: "Password reset link sent! Please check your inbox (and Spam folder).",
     });
   } catch (error: unknown) {
     console.error("Forgot Password API Error:", error);
