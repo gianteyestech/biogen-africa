@@ -1,18 +1,42 @@
 import "server-only";
 import nodemailer from "nodemailer";
 
+import pool from "./db";
+
 const SMTP_HOST = process.env.SMTP_HOST || "smtp.hostinger.com";
 const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
 
-// Orders Sender Account
-const ORDERS_USER = process.env.ORDERS_SMTP_USER || process.env.SMTP_USER || "orders@idealdryfruit.com";
-const ORDERS_PASS = process.env.ORDERS_SMTP_PASS || process.env.SMTP_PASS || "Abubakar1@026";
+// Fallback Defaults
+const DEFAULT_ORDERS_USER = process.env.ORDERS_SMTP_USER || process.env.SMTP_USER || "orders@idealdryfruit.com";
+const DEFAULT_ORDERS_PASS = process.env.ORDERS_SMTP_PASS || process.env.SMTP_PASS || "Abubakar1@026";
 
-// Admin System Sender Account
-const ADMIN_USER = process.env.ADMIN_SMTP_USER || "admin@idealdryfruit.com";
-const ADMIN_PASS = process.env.ADMIN_SMTP_PASS || "AbubakarAdmin@026";
+const DEFAULT_ADMIN_USER = process.env.ADMIN_SMTP_USER || "admin@idealdryfruit.com";
+const DEFAULT_ADMIN_PASS = process.env.ADMIN_SMTP_PASS || "AbubakarAdmin@026";
 
-function createTransporter(user: string, pass: string) {
+/**
+ * Fetch dynamic SMTP settings from Hostinger MySQL Database if configured
+ */
+async function getSmtpCredentials(channel: "orders" | "admin") {
+  try {
+    const key = channel === "orders" ? "smtp_orders_config" : "smtp_admin_config";
+    const [rows] = await pool.query<any[]>("SELECT data FROM cms_store WHERE store_key = ?", [key]);
+    if (rows && rows.length > 0) {
+      const parsed = JSON.parse(rows[0].data);
+      if (parsed.user && parsed.pass) {
+        return { user: parsed.user, pass: parsed.pass };
+      }
+    }
+  } catch {
+    // Silent fallback to server defaults
+  }
+
+  return {
+    user: channel === "orders" ? DEFAULT_ORDERS_USER : DEFAULT_ADMIN_USER,
+    pass: channel === "orders" ? DEFAULT_ORDERS_PASS : DEFAULT_ADMIN_PASS,
+  };
+}
+
+function getTransporter(user: string, pass: string) {
   return nodemailer.createTransport({
     host: SMTP_HOST,
     port: SMTP_PORT,
@@ -21,9 +45,6 @@ function createTransporter(user: string, pass: string) {
     tls: { rejectUnauthorized: false },
   });
 }
-
-const ordersTransporter = createTransporter(ORDERS_USER, ORDERS_PASS);
-const adminTransporter = createTransporter(ADMIN_USER, ADMIN_PASS);
 
 export interface SendEmailOptions {
   to: string;
@@ -37,8 +58,9 @@ export interface SendEmailOptions {
  * Utility to send transactional emails via Hostinger Webmail SMTP
  */
 export async function sendEmail({ to, subject, html, text, channel = "admin" }: SendEmailOptions) {
-  const targetTransporter = channel === "orders" ? ordersTransporter : adminTransporter;
-  const fromAddress = channel === "orders" ? `"Ideal Dry Fruit Orders" <${ORDERS_USER}>` : `"Ideal Dry Fruit Admin" <${ADMIN_USER}>`;
+  const creds = await getSmtpCredentials(channel);
+  const targetTransporter = getTransporter(creds.user, creds.pass);
+  const fromAddress = `"Ideal Dry Fruit" <${creds.user}>`;
 
   try {
     const info = await targetTransporter.sendMail({
@@ -49,7 +71,7 @@ export async function sendEmail({ to, subject, html, text, channel = "admin" }: 
       html,
     });
 
-    console.log(`[Email Utility - ${channel}] Message sent: %s`, info.messageId);
+    console.log(`[Email Utility - ${channel}] Message sent to ${to}: %s`, info.messageId);
     return { success: true, messageId: info.messageId };
   } catch (error: unknown) {
     console.error(`[Email Utility - ${channel}] Failed:`, error);
