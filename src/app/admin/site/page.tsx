@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
+import ImageUploader from "@/components/admin/ImageUploader";
 import type { CMSSiteConfig } from "@/lib/cms-types";
 import { actionUpdateSiteConfig, actionGetSiteConfig, actionChangeAdminPassword } from "../actions";
 import { Save, Check, Plus, Trash2, KeyRound } from "lucide-react";
@@ -111,6 +112,14 @@ export default function AdminSitePage() {
               <div><label className={labelCls}>Email</label><input value={config.brand.email} onChange={e => set("brand.email", e.target.value)} className={inputCls} /></div>
               <div><label className={labelCls}>WhatsApp URL</label><input value={config.brand.whatsapp} onChange={e => set("brand.whatsapp", e.target.value)} className={inputCls} /></div>
               <div><label className={labelCls}>Address</label><input value={config.brand.address} onChange={e => set("brand.address", e.target.value)} className={inputCls} /></div>
+              <div className="col-span-1 sm:col-span-2">
+                <ImageUploader
+                  label="Website Logo"
+                  value={config.brand.logoUrl}
+                  onChange={(url) => set("brand.logoUrl", url)}
+                  placeholder="Upload brand logo image..."
+                />
+              </div>
             </div>
             <hr className="border-[#C9A84C]/10" />
             <h3 className="text-xs font-extrabold text-white uppercase tracking-wide">Promo Code</h3>
