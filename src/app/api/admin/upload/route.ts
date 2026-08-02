@@ -115,14 +115,18 @@ export async function POST(req: Request) {
         }
       } else {
         const errText = await hostingerRes.text();
-        console.warn("Hostinger media upload failed, using local path fallback:", errText);
+        console.error("Hostinger media upload failed:", hostingerRes.status, errText);
+        return NextResponse.json(
+          { error: `Hostinger Storage Error (${hostingerRes.status}): ${errText || "Make sure upload.php is placed in media.idealdryfruit.com folder"}` },
+          { status: 500 }
+        );
       }
-    } catch (remoteErr) {
-      console.warn("Failed to reach Hostinger media endpoint, using local fallback:", remoteErr);
-      // Fallback: Write local public file for dev environment
-      const uploadDir = path.join(process.cwd(), "public", "uploads");
-      await mkdir(uploadDir, { recursive: true });
-      await writeFile(path.join(uploadDir, filename), finalBuffer);
+    } catch (remoteErr: any) {
+      console.error("Failed to reach Hostinger media endpoint:", remoteErr);
+      return NextResponse.json(
+        { error: `Hostinger Subdomain Unreachable (https://media.idealdryfruit.com/upload.php): ${remoteErr.message}` },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
