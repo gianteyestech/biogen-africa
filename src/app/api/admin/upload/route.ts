@@ -76,26 +76,25 @@ export async function POST(req: Request) {
       }
     }
 
-    // 4. Generate SEO-Friendly Clean Filename
-    let seoSlug = path
-      .basename(file.name, path.extname(file.name))
-      .toLowerCase()
-      // Remove special chars, symbols, spaces -> convert to hyphens
-      .replace(/[^a-z0-9]+/g, "-")
-      // Remove leading/trailing hyphens
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 45);
+    // 4. Generate Short & Elegant SEO Filename
+    let originalName = path.basename(file.name, path.extname(file.name)).toLowerCase();
 
-    if (!seoSlug || seoSlug === "image" || seoSlug.startsWith("whatsapp-image") || seoSlug.startsWith("img-")) {
-      seoSlug = "ideal-dry-fruit-product";
+    // Strip out generic file hashes like "file-0000000041348230bab8bda9e6e6e27e" or random numbers
+    originalName = originalName
+      .replace(/^file-[0-9a-f]{16,}/gi, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    let cleanSlug = originalName;
+    if (!cleanSlug || cleanSlug.length < 3 || cleanSlug.startsWith("whatsapp") || cleanSlug.startsWith("img-")) {
+      cleanSlug = "product-image";
     }
 
-    // Append brand prefix if not present for Google Image SEO indexing
-    const brandPrefix = "ideal-dry-fruit";
-    const finalSeoBase = seoSlug.startsWith("ideal-dry-fruit") ? seoSlug : `${brandPrefix}-${seoSlug}`;
+    // Keep it concise (max 30 chars for slug)
+    cleanSlug = cleanSlug.slice(0, 30).replace(/-+$/g, "");
 
-    const uniqueTag = Math.random().toString(36).substring(2, 6);
-    const filename = `${finalSeoBase}-${Date.now().toString().slice(-6)}-${uniqueTag}${finalExt}`;
+    const shortId = Math.random().toString(36).substring(2, 6);
+    const filename = `${cleanSlug}-${shortId}${finalExt}`;
 
     // 5. Save to Hostinger Subdomain or Local Storage
     const hostingerMediaUrl = process.env.HOSTINGER_MEDIA_URL || "https://media.idealdryfruit.com/upload.php";
