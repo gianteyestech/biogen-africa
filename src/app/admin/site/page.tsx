@@ -116,6 +116,7 @@ export default function AdminSitePage() {
                 <ImageUploader
                   label="Website Logo"
                   value={config.brand.logoUrl}
+                  folder="site"
                   onChange={(url) => set("brand.logoUrl", url)}
                   placeholder="Upload brand logo image..."
                 />

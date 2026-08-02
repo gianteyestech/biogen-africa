@@ -113,6 +113,7 @@ export default function AdminHeroPage() {
                 <ImageUploader
                   label="Slide Image (Auto WebP & Hostinger Storage)"
                   value={slide.img}
+                  folder="banners"
                   onChange={(url) => update(slide.id, "img", url)}
                   placeholder="Upload slide banner image or enter URL..."
                 />

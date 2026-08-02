@@ -15,6 +15,7 @@ interface ImageUploaderProps {
   value: string;
   onChange: (url: string) => void;
   placeholder?: string;
+  folder?: "products" | "banners" | "categories" | "site";
 }
 
 export default function ImageUploader({
@@ -22,6 +23,7 @@ export default function ImageUploader({
   value,
   onChange,
   placeholder = "Upload an image or enter image URL...",
+  folder = "products",
 }: ImageUploaderProps) {
   const [activeTab, setActiveTab] = useState<"upload" | "library" | "url">("upload");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -63,6 +65,7 @@ export default function ImageUploader({
 
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("folder", folder);
 
     try {
       const res = await fetch("/api/admin/upload", {

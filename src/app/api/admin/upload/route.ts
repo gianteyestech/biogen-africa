@@ -30,6 +30,7 @@ export async function POST(req: Request) {
     // 2. Parse FormData
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
+    const requestedFolder = (formData.get("folder") as string) || "products";
 
     if (!file) {
       return NextResponse.json({ error: "No image file provided" }, { status: 400 });
@@ -111,7 +112,7 @@ export async function POST(req: Request) {
       const blob = new Blob([uint8Array], { type: finalMime });
       remoteFormData.append("file", blob, filename);
       remoteFormData.append("filename", filename);
-      remoteFormData.append("folder", "products");
+      remoteFormData.append("folder", requestedFolder);
 
       const hostingerRes = await fetch(hostingerMediaUrl, {
         method: "POST",
