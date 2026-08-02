@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { 
   Search, ShoppingBag, Menu, ChevronDown, Phone, X, User, 
-  ChevronRight, Heart, Sparkles, Shield, Gift, ArrowRight, CornerDownLeft, Clock
+  ChevronRight, Heart, Sparkles, Shield, Gift, ArrowRight, CornerDownLeft, Clock, Package
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CATEGORIES, MEGA_MENU } from "@/data/products";
@@ -273,10 +273,12 @@ export default function Header({
         {/* ── TOP ANNOUNCEMENT BAR (36px–40px, Matte Black, Warm White, Gold) ── */}
         <div className="bg-[#111111] h-9 flex items-center justify-center overflow-hidden border-b border-[#C9A227]/20 select-none">
           <div className="global-container w-full flex items-center justify-between text-xs text-[#F8F7F2] font-sans">
-            {/* Left Hotline Info */}
+            {/* Left Track Order Link */}
             <div className="hidden md:flex items-center gap-1.5 hover:text-[#C9A227] transition-colors duration-300">
-              <Phone size={13} className="text-[#C9A227]" />
-              <span className="font-semibold">{BRAND.contact.formattedNumber}</span>
+              <Link href="/track-order" className="flex items-center gap-1.5 hover:text-[#C9A227]">
+                <Package size={13} className="text-[#C9A227]" />
+                <span className="font-semibold">Track Order</span>
+              </Link>
             </div>
 
             {/* Fading Announcement Slider */}
@@ -291,17 +293,15 @@ export default function Header({
               </div>
             </div>
 
-            {/* Right WhatsApp Fast Connect Link */}
+            {/* Right Contact Link */}
             <div className="hidden md:flex items-center gap-2">
-              <a 
-                href={BRAND.contact.whatsappBase} 
-                target="_blank" 
-                rel="noopener noreferrer" 
+              <Link
+                href="/business-page/contact-us"
                 className="inline-flex items-center gap-1 hover:text-[#C9A227] transition-colors duration-300"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span>Support Chat</span>
-              </a>
+                <span>Customer Helpdesk</span>
+              </Link>
             </div>
           </div>
         </div>

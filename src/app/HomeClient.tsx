@@ -522,18 +522,6 @@ export default function HomeClient({
           </div>
         </div>
       </footer>
-
-      {/* WhatsApp Floating Button */}
-      <a
-        href={brand.whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
-        style={{ background: "#25D366", boxShadow: "0 4px 20px rgba(37,211,102,0.4)" }}
-        aria-label="Live Chat on WhatsApp"
-      >
-        <WhatsAppIcon size={28} />
-      </a>
     </div>
   );
 }
