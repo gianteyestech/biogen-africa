@@ -149,7 +149,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Enterprise Date & Folder Partitioning: /uploads/products/2026/08/
     $year = date('Y');
     $month = date('m');
-    $folderType = isset($_POST['folder']) ? preg_replace('/[^a-[#a-zA-Z0-9_-]/', '', $_POST['folder']) : 'products';
+    $folderType = isset($_POST['folder']) && !empty($_POST['folder']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['folder']) : 'products';
+    if (empty($folderType)) {
+        $folderType = 'products';
+    }
     
     $relSubPath = "uploads/{$folderType}/{$year}/{$month}/";
     $uploadDir = __DIR__ . '/' . $relSubPath;
