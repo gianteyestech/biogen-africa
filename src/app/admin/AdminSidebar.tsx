@@ -12,12 +12,14 @@ import {
   Layout,
   LogOut,
   CreditCard,
+  ShoppingBag,
 } from "lucide-react";
 
 const goldGrad = "linear-gradient(135deg, #F0C040 0%, #C9A84C 55%, #B8922B 100%)";
 
 const NAV = [
   { href: "/admin",          label: "Dashboard",       icon: LayoutDashboard },
+  { href: "/admin/orders",    label: "Orders & Leads",  icon: ShoppingBag },
   { href: "/admin/products", label: "Products",        icon: Package },
   { href: "/admin/categories",label: "Categories",    icon: Tag },
   { href: "/admin/hero",     label: "Hero Slides",    icon: ImagePlay },

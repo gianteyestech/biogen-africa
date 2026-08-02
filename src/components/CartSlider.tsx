@@ -43,41 +43,9 @@ export default function CartSlider() {
     setStep("payment");
   };
 
-  const handleWhatsAppOrder = () => {
-    if (cart.length === 0) return;
-    const method = paymentMethods.find((m) => m.id === selectedMethodId) ?? enabledMethods[0];
-
-    const lines = cart.map((item) => {
-      const price = item.product.prices[item.selectedWeight];
-      return `• ${item.product.name} (${item.selectedWeight}) × ${item.quantity} = Rs. ${(price * item.quantity).toLocaleString()}`;
-    });
-
-    const shipping = cartTotal >= FREE_DELIVERY_THRESHOLD ? "FREE" : "Rs. 250";
-
-    // Build payment details block
-    let paymentBlock = "";
-    if (method) {
-      paymentBlock = `\n${method.icon} *Payment: ${method.label}*`;
-      if (method.details.length > 0) {
-        paymentBlock += "\n" + method.details.map((d) => `   • ${d.label}: ${d.value}`).join("\n");
-      }
-    }
-
-    const msg = [
-      `🛒 *Order from Ideal Dry Fruit*`,
-      ``,
-      ...lines,
-      ``,
-      `─────────────────────`,
-      `🧾 *Subtotal:* Rs. ${cartTotal.toLocaleString()}`,
-      `🚚 *Shipping:* ${shipping}`,
-      `💰 *Grand Total:* Rs. ${(cartTotal >= FREE_DELIVERY_THRESHOLD ? cartTotal : cartTotal + 250).toLocaleString()}`,
-      paymentBlock,
-      ``,
-      `Please confirm my order. Thank you! 🙏`,
-    ].join("\n");
-
-    window.open(`${BRAND.contact.whatsappBase}&text=${encodeURIComponent(msg)}`, "_blank");
+  const handleProceedToCheckout = () => {
+    setIsCartOpen(false);
+    window.location.href = "/checkout";
   };
 
   if (!isCartOpen) return null;
@@ -307,13 +275,11 @@ export default function CartSlider() {
             {/* Confirm footer */}
             <div className="bg-white border-t border-gray-200 px-5 py-4 space-y-3">
               <button
-                onClick={handleWhatsAppOrder}
-                disabled={!selectedMethodId || enabledMethods.length === 0}
-                className="w-full py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-widest text-white shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
-                style={{ background: "#25D366" }}
+                onClick={handleProceedToCheckout}
+                className="w-full py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-widest text-white shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                style={{ background: "#C9A84C" }}
               >
-                <WhatsAppIcon size={16} />
-                Order via WhatsApp
+                Proceed to Checkout
               </button>
               <button
                 onClick={() => setStep("cart")}
