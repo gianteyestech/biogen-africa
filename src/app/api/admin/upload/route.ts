@@ -76,15 +76,26 @@ export async function POST(req: Request) {
       }
     }
 
-    const cleanBase = path
+    // 4. Generate SEO-Friendly Clean Filename
+    let seoSlug = path
       .basename(file.name, path.extname(file.name))
       .toLowerCase()
-      .replace(/[^a-z0-9]/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 30) || "image";
+      // Remove special chars, symbols, spaces -> convert to hyphens
+      .replace(/[^a-z0-9]+/g, "-")
+      // Remove leading/trailing hyphens
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 45);
 
-    const uniqueId = Math.random().toString(36).substring(2, 8);
-    const filename = `${cleanBase}-${Date.now()}-${uniqueId}${finalExt}`;
+    if (!seoSlug || seoSlug === "image" || seoSlug.startsWith("whatsapp-image") || seoSlug.startsWith("img-")) {
+      seoSlug = "ideal-dry-fruit-product";
+    }
+
+    // Append brand prefix if not present for Google Image SEO indexing
+    const brandPrefix = "ideal-dry-fruit";
+    const finalSeoBase = seoSlug.startsWith("ideal-dry-fruit") ? seoSlug : `${brandPrefix}-${seoSlug}`;
+
+    const uniqueTag = Math.random().toString(36).substring(2, 6);
+    const filename = `${finalSeoBase}-${Date.now().toString().slice(-6)}-${uniqueTag}${finalExt}`;
 
     // 5. Save to Hostinger Subdomain or Local Storage
     const hostingerMediaUrl = process.env.HOSTINGER_MEDIA_URL || "https://media.idealdryfruit.com/upload.php";
