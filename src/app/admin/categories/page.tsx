@@ -40,8 +40,8 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div className="p-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl w-full mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-black text-white">Categories</h1>
           <p className="text-gray-400 text-sm mt-0.5">Manage navigation & circle categories</p>

@@ -253,39 +253,39 @@ export default function AdminProductsPage() {
   };
 
   if (mode === "add") return (
-    <div className="p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl w-full mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => setMode("list")} className="text-gray-400 hover:text-white transition-colors"><X size={20} /></button>
-        <h1 className="text-2xl font-black text-white">Add New Product</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-white">Add New Product</h1>
       </div>
-      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-6">
+      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-6">
         <ProductForm categories={categories} onSave={handleCreate} onCancel={() => setMode("list")} />
       </div>
     </div>
   );
 
   if (mode === "edit" && editProduct) return (
-    <div className="p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl w-full mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => { setMode("list"); setEditProduct(null); }} className="text-gray-400 hover:text-white transition-colors"><X size={20} /></button>
-        <h1 className="text-2xl font-black text-white">Edit Product</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-white">Edit Product</h1>
       </div>
-      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-6">
+      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-6">
         <ProductForm initial={editProduct} categories={categories} onSave={handleUpdate} onCancel={() => { setMode("list"); setEditProduct(null); }} isEdit />
       </div>
     </div>
   );
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-black text-white">Products</h1>
-          <p className="text-gray-400 text-sm mt-0.5">{products.length} total products</p>
+          <h1 className="text-xl sm:text-2xl font-black text-white">Products</h1>
+          <p className="text-gray-400 text-xs sm:text-sm mt-0.5">{products.length} total products</p>
         </div>
         <button onClick={() => setMode("add")}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-[#0D0D0D]"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-[#0D0D0D] w-full sm:w-auto"
           style={{ background: goldGrad }}>
           <Plus size={16} /> Add Product
         </button>
@@ -312,59 +312,61 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Products table */}
-      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl overflow-hidden">
-        <div className="grid grid-cols-[auto_1fr_auto_auto_auto_auto] gap-0 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-4 py-3 border-b border-[#C9A84C]/10">
-          <span className="w-12">IMG</span>
-          <span>NAME / CATEGORY</span>
-          <span className="w-20 text-right">PRICE</span>
-          <span className="w-16 text-center">STATUS</span>
-          <span className="w-16 text-center">FLAGS</span>
-          <span className="w-16 text-center">ACTIONS</span>
-        </div>
-        <div className="divide-y divide-[#C9A84C]/5">
-          {filtered.length === 0 && (
-            <div className="py-16 text-center">
-              <Package size={32} className="mx-auto text-gray-700 mb-3" />
-              <p className="text-gray-500 text-sm">No products found</p>
-            </div>
-          )}
-          {filtered.map((p) => {
-            const firstPrice = Object.values(p.prices)[0];
-            return (
-              <div key={p.id} className="grid grid-cols-[auto_1fr_auto_auto_auto_auto] items-center gap-0 px-4 py-3 hover:bg-white/2 transition-colors">
-                <div className="w-12 pr-3">
-                  <img src={p.imageUrl} alt={p.name} className="w-9 h-9 rounded-lg object-cover bg-gray-800" />
-                </div>
-                <div className="min-w-0 pr-3">
-                  <p className="text-sm font-semibold text-white truncate">{p.name}</p>
-                  <p className="text-[10px] text-gray-500 mt-0.5">{p.category} · {p.id}</p>
-                </div>
-                <div className="w-20 text-right pr-3">
-                  <p className="text-sm font-bold text-[#C9A84C]">Rs.{firstPrice?.toLocaleString()}</p>
-                  <p className="text-[9px] text-gray-600">{Object.keys(p.prices).length} sizes</p>
-                </div>
-                <div className="w-16 text-center pr-3">
-                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? "bg-green-900/50 text-green-400" : "bg-red-900/50 text-red-400"}`}>
-                    {p.inStock ? "IN STOCK" : "OUT"}
-                  </span>
-                </div>
-                <div className="w-16 flex gap-1 justify-center pr-3">
-                  {p.featured && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[#C9A84C]/20 text-[#C9A84C]">★</span>}
-                  {p.isNew && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-blue-900/40 text-blue-400">NEW</span>}
-                </div>
-                <div className="w-16 flex gap-1 justify-center">
-                  <button onClick={() => { setEditProduct(p); setMode("edit"); }}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-all">
-                    <Pencil size={13} />
-                  </button>
-                  <button onClick={() => setDeleteId(p.id)}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-950/30 transition-all">
-                    <Trash2 size={13} />
-                  </button>
-                </div>
+      <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl overflow-x-auto">
+        <div className="min-w-[640px]">
+          <div className="grid grid-cols-[auto_1fr_auto_auto_auto_auto] gap-0 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-4 py-3 border-b border-[#C9A84C]/10">
+            <span className="w-12">IMG</span>
+            <span>NAME / CATEGORY</span>
+            <span className="w-20 text-right">PRICE</span>
+            <span className="w-16 text-center">STATUS</span>
+            <span className="w-16 text-center">FLAGS</span>
+            <span className="w-16 text-center">ACTIONS</span>
+          </div>
+          <div className="divide-y divide-[#C9A84C]/5">
+            {filtered.length === 0 && (
+              <div className="py-16 text-center">
+                <Package size={32} className="mx-auto text-gray-700 mb-3" />
+                <p className="text-gray-500 text-sm">No products found</p>
               </div>
-            );
-          })}
+            )}
+            {filtered.map((p) => {
+              const firstPrice = Object.values(p.prices)[0];
+              return (
+                <div key={p.id} className="grid grid-cols-[auto_1fr_auto_auto_auto_auto] items-center gap-0 px-4 py-3 hover:bg-white/2 transition-colors">
+                  <div className="w-12 pr-3">
+                    <img src={p.imageUrl} alt={p.name} className="w-9 h-9 rounded-lg object-cover bg-gray-800" />
+                  </div>
+                  <div className="min-w-0 pr-3">
+                    <p className="text-sm font-semibold text-white truncate">{p.name}</p>
+                    <p className="text-[10px] text-gray-500 mt-0.5">{p.category} · {p.id}</p>
+                  </div>
+                  <div className="w-20 text-right pr-3">
+                    <p className="text-sm font-bold text-[#C9A84C]">Rs.{firstPrice?.toLocaleString()}</p>
+                    <p className="text-[9px] text-gray-600">{Object.keys(p.prices).length} sizes</p>
+                  </div>
+                  <div className="w-16 text-center pr-3">
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? "bg-green-900/50 text-green-400" : "bg-red-900/50 text-red-400"}`}>
+                      {p.inStock ? "IN STOCK" : "OUT"}
+                    </span>
+                  </div>
+                  <div className="w-16 flex gap-1 justify-center pr-3">
+                    {p.featured && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[#C9A84C]/20 text-[#C9A84C]">★</span>}
+                    {p.isNew && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-blue-900/40 text-blue-400">NEW</span>}
+                  </div>
+                  <div className="w-16 flex gap-1 justify-center">
+                    <button onClick={() => { setEditProduct(p); setMode("edit"); }}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-all">
+                      <Pencil size={13} />
+                    </button>
+                    <button onClick={() => setDeleteId(p.id)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-950/30 transition-all">
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

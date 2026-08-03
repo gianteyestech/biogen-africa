@@ -48,20 +48,20 @@ export default async function AdminDashboard() {
     .slice(0, 5);
 
   return (
-    <div className="p-8 max-w-[1200px]">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-black text-white">Dashboard</h1>
-        <p className="text-gray-400 mt-1 text-sm">Welcome to the Ideal Dry Fruit CMS</p>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-black text-white">Dashboard</h1>
+        <p className="text-gray-400 mt-1 text-xs sm:text-sm">Welcome to the Ideal Dry Fruit CMS</p>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 sm:mb-8">
         {stats.map(({ label, value, icon: Icon, color, href }) => (
           <Link
             key={label}
             href={href}
-            className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-5 hover:border-[#C9A84C]/30 transition-all group"
+            className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-5 hover:border-[#C9A84C]/30 transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}20` }}>
@@ -69,24 +69,24 @@ export default async function AdminDashboard() {
               </div>
               <span className="text-xs text-gray-600 group-hover:text-[#C9A84C] transition-colors font-semibold">MANAGE →</span>
             </div>
-            <p className="text-3xl font-black text-white">{value}</p>
+            <p className="text-2xl sm:text-3xl font-black text-white">{value}</p>
             <p className="text-xs text-gray-400 mt-1 font-semibold uppercase tracking-wider">{label}</p>
           </Link>
         ))}
       </div>
 
       {/* Secondary stats + reviews */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 sm:mb-8">
         {/* Inventory breakdown */}
-        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-5 lg:col-span-2">
+        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-5 lg:col-span-2">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 size={16} className="text-[#C9A84C]" />
             <h2 className="text-sm font-extrabold text-white uppercase tracking-wider">Inventory Breakdown</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {quickStats.map(({ label, value, color }) => (
-              <div key={label} className="bg-[#111] rounded-xl p-4 text-center border border-white/5">
-                <p className="text-2xl font-black" style={{ color }}>{value}</p>
+              <div key={label} className="bg-[#111] rounded-xl p-3 sm:p-4 text-center border border-white/5">
+                <p className="text-xl sm:text-2xl font-black" style={{ color }}>{value}</p>
                 <p className="text-[10px] text-gray-500 mt-1 font-semibold uppercase tracking-wider">{label}</p>
               </div>
             ))}
@@ -94,16 +94,16 @@ export default async function AdminDashboard() {
         </div>
 
         {/* Ratings */}
-        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-5">
+        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
             <Star size={16} className="text-[#C9A84C]" />
             <h2 className="text-sm font-extrabold text-white uppercase tracking-wider">Reviews</h2>
           </div>
           <div className="text-center py-2">
-            <p className="text-5xl font-black" style={goldText}>{avgRating}</p>
+            <p className="text-4xl sm:text-5xl font-black" style={goldText}>{avgRating}</p>
             <p className="text-xs text-gray-400 mt-1">Average Rating</p>
             <div className="mt-4 pt-4 border-t border-white/5">
-              <p className="text-2xl font-black text-white">{totalReviews.toLocaleString()}</p>
+              <p className="text-xl sm:text-2xl font-black text-white">{totalReviews.toLocaleString()}</p>
               <p className="text-xs text-gray-400 mt-1">Total Reviews</p>
             </div>
           </div>
@@ -113,7 +113,7 @@ export default async function AdminDashboard() {
       {/* Top Products + Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Top Products */}
-        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-5 lg:col-span-2">
+        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-5 lg:col-span-2">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp size={16} className="text-[#C9A84C]" />
             <h2 className="text-sm font-extrabold text-white uppercase tracking-wider">Top Products by Reviews</h2>
@@ -139,7 +139,7 @@ export default async function AdminDashboard() {
         </div>
 
         {/* Alerts & Quick Actions */}
-        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-5">
+        <div className="bg-[#181818] border border-[#C9A84C]/10 rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
             <AlertCircle size={16} className="text-[#C9A84C]" />
             <h2 className="text-sm font-extrabold text-white uppercase tracking-wider">Alerts</h2>

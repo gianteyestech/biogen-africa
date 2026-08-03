@@ -53,8 +53,8 @@ export default function AdminHeroPage() {
   const labelCls = "block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1";
 
   return (
-    <div className="p-8 max-w-4xl">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-black text-white">Hero Slides</h1>
           <p className="text-gray-400 text-sm mt-0.5">{slides.length} slides in carousel</p>
