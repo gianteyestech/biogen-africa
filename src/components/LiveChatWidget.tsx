@@ -123,7 +123,7 @@ export default function LiveChatWidget() {
 
       {/* Live Chat Window Modal */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 w-[92vw] sm:w-[380px] h-[520px] bg-[#18181b] border-2 border-[#C9A84C]/40 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+        <div className="fixed bottom-20 right-3 sm:right-5 z-50 w-[88vw] sm:w-[330px] h-[430px] bg-[#18181b] border-2 border-[#C9A84C]/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
           {/* Window Header */}
           <div className="bg-[#111111] p-4 border-b border-[#C9A84C]/20 flex items-center justify-between">
             <div className="flex items-center gap-3">

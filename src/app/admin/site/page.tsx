@@ -205,12 +205,34 @@ export default function AdminSitePage() {
               <input value={config.footer.newsletterSub} onChange={e => set("footer.newsletterSub", e.target.value)} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Social Links</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className={labelCls}>Social Links (e.g. FB, IG, TK for TikTok, YT)</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const soc = [...config.footer.social, { label: "TK", href: "https://tiktok.com/@idealdryfruit" }];
+                    set("footer.social", soc);
+                  }}
+                  className="text-xs text-[#C9A84C] font-bold hover:underline"
+                >
+                  + Add Social Link
+                </button>
+              </div>
               <div className="space-y-2">
                 {config.footer.social.map((s, i) => (
-                  <div key={i} className="flex gap-2">
-                    <input value={s.label} onChange={e => { const soc = [...config.footer.social]; soc[i] = { ...soc[i], label: e.target.value }; set("footer.social", soc); }} placeholder="Label" className="w-20 px-3 py-2 bg-[#111] border border-gray-700 rounded-lg text-white text-sm outline-none focus:border-[#C9A84C]" />
-                    <input value={s.href} onChange={e => { const soc = [...config.footer.social]; soc[i] = { ...soc[i], href: e.target.value }; set("footer.social", soc); }} placeholder="URL" className={inputCls} />
+                  <div key={i} className="flex gap-2 items-center">
+                    <input value={s.label} onChange={e => { const soc = [...config.footer.social]; soc[i] = { ...soc[i], label: e.target.value }; set("footer.social", soc); }} placeholder="Label (e.g. TK)" className="w-24 px-3 py-2 bg-[#111] border border-gray-700 rounded-lg text-white text-sm outline-none focus:border-[#C9A84C]" />
+                    <input value={s.href} onChange={e => { const soc = [...config.footer.social]; soc[i] = { ...soc[i], href: e.target.value }; set("footer.social", soc); }} placeholder="TikTok or Social URL" className={inputCls} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const soc = config.footer.social.filter((_, idx) => idx !== i);
+                        set("footer.social", soc);
+                      }}
+                      className="p-2 text-gray-500 hover:text-red-400"
+                    >
+                      ✕
+                    </button>
                   </div>
                 ))}
               </div>
