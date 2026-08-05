@@ -134,22 +134,24 @@ async function getStoreData<T>(key: string, fallbackFile: string): Promise<T> {
       } catch (err: any) {
         retries--;
         if (retries === 0) {
-          if (isDbAvailable) {
-            console.warn(`[CMS] Hostinger DB read failed for key "${key}" after 3 retries, falling back to file "${fallbackFile}":`, err.message || err);
-          }
+          console.error(`[CMS] Hostinger DB read failed for key "${key}" after 3 retries:`, err.message || err);
           isDbAvailable = false;
           lastDbErrorTime = Date.now();
         } else {
-          // Wait 100ms before retrying
-          await new Promise((r) => setTimeout(r, 100));
+          // Wait 150ms before retrying
+          await new Promise((r) => setTimeout(r, 150));
         }
       }
     }
   }
 
-  // Fallback to local JSON file
-  const localData = await readJsonFile<T>(fallbackFile);
-  return localData;
+  // Fallback to local JSON file only if DB row does not exist or DB connection completely down
+  try {
+    const localData = await readJsonFile<T>(fallbackFile);
+    return localData;
+  } catch {
+    return [] as unknown as T;
+  }
 }
 
 async function saveStoreData<T>(key: string, data: T): Promise<void> {
