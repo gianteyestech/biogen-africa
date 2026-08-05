@@ -399,7 +399,32 @@ export default function HomeClient({
                 );
               }
 
-              // 6. Category / New Product Grid Sections
+              // 6. Trust Features Bar
+              if (section.type === "trust-features" || section.id === "trust-features-bar") {
+                return (
+                  <div key={section.id} className="bg-white rounded-xl border border-gray-200 py-6 px-6 shadow-sm">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+                      {trustFeatures.map(({ icon, title, sub }) => {
+                        const Icon = ICON_MAP[icon] || Truck;
+                        return (
+                          <div key={title} className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                              style={{ background: "#C9A84C10", border: "1.5px solid #C9A84C40" }}>
+                              <Icon size={18} className="text-[#C9A84C]" />
+                            </div>
+                            <div>
+                               <p className="font-sans text-xs font-extrabold text-gray-800">{title}</p>
+                               <p className="font-sans text-[10px] text-gray-400">{sub}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
+
+              // 7. Category / New Product Grid Sections
               if (!section.products.length) return null;
               return (
                 <div key={section.id} className="flex flex-col gap-[14px]">
@@ -417,29 +442,6 @@ export default function HomeClient({
             })}
           </div>
         )}
-      </div>
-
-      {/* ── TRUST FEATURES BAR ──────────────────────────────────────── */}
-      <div className="bg-white border-t border-b border-gray-200 py-6">
-        <div className="global-container">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-            {trustFeatures.map(({ icon, title, sub }) => {
-              const Icon = ICON_MAP[icon] || Truck;
-              return (
-                <div key={title} className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: "#C9A84C10", border: "1.5px solid #C9A84C40" }}>
-                    <Icon size={18} className="text-[#C9A84C]" />
-                  </div>
-                  <div>
-                     <p className="font-sans text-xs font-extrabold text-gray-800">{title}</p>
-                     <p className="font-sans text-[10px] text-gray-400">{sub}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {/* ── FOOTER ──────────────────────────────────────────────────── */}

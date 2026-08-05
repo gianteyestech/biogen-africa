@@ -7,6 +7,7 @@ import { Save, Check, Eye, EyeOff, GripVertical, Plus, Trash2 } from "lucide-rea
 const goldGrad = "linear-gradient(135deg, #F0C040 0%, #C9A84C 55%, #B8922B 100%)";
 
 const SECTION_TYPES = [
+  { value: "trust-features", label: "Trust Features Bar (Shipping, Support, Guarantee)" },
   { value: "featured", label: "Featured Products Grid" },
   { value: "circles", label: "Shop By Category Circles" },
   { value: "top-selling", label: "Top Selling Products Grid" },

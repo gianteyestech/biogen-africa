@@ -147,7 +147,7 @@ export interface CMSSiteConfig {
 export interface CMSPageSection {
   id: string;
   title: string;
-  type: "new" | "featured" | "category" | "circles" | "top-selling" | "deal" | "mini-lists";
+  type: "new" | "featured" | "category" | "circles" | "top-selling" | "deal" | "mini-lists" | "trust-features";
   categoryId: string;
   visible: boolean;
   order: number;
