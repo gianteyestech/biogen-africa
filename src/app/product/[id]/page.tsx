@@ -2,6 +2,9 @@ import { getCMSProducts } from "@/lib/cms";
 import ProductPageClient from "./ProductPageClient";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateStaticParams() {
   const products = await getCMSProducts();
   return products.map((product) => ({
