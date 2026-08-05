@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   description: "Pakistan's finest selection of premium organic dry fruits, nuts, dates & natural seeds. Hand-sorted, vacuum-sealed, and delivered fresh.",
 };
 
+import LiveChatWidget from "@/components/LiveChatWidget";
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -39,6 +41,7 @@ export default async function RootLayout({
         <CartProvider>
           <PaymentMethodsProvider paymentMethods={paymentMethods}>
             {children}
+            <LiveChatWidget />
           </PaymentMethodsProvider>
         </CartProvider>
       </body>

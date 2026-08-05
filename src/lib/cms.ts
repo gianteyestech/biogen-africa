@@ -96,6 +96,28 @@ async function ensureTable(): Promise<boolean> {
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         `);
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS chat_threads (
+            id VARCHAR(100) PRIMARY KEY,
+            session_id VARCHAR(100) NOT NULL UNIQUE,
+            customer_name VARCHAR(150) NOT NULL,
+            customer_email VARCHAR(255) DEFAULT '',
+            status VARCHAR(30) DEFAULT 'active',
+            last_message TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS chat_messages (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            thread_id VARCHAR(100) NOT NULL,
+            sender VARCHAR(30) NOT NULL,
+            message TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_thread (thread_id)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
         isTableInitialized = true;
         isDbAvailable = true;
         return true;
@@ -447,4 +469,55 @@ export async function resetAdminPasswordDirect(newPassword: string): Promise<{ s
     return { success: false, message: err.message || "Failed to reset password." };
   }
 }
+
+// ─── Live Chat Database Functions ─────────────────────────────────────────────
+export async function getOrCreateChatThread(sessionId: string, customerName?: string, customerEmail?: string) {
+  await ensureTable();
+  const [rows] = await pool.query<any[]>("SELECT * FROM chat_threads WHERE session_id = ?", [sessionId]);
+  if (rows && rows.length > 0) {
+    return rows[0];
+  }
+
+  const threadId = `th_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+  const name = customerName || `Guest ${sessionId.substring(0, 5)}`;
+  const email = customerEmail || "";
+
+  await pool.query(
+    "INSERT INTO chat_threads (id, session_id, customer_name, customer_email, status) VALUES (?, ?, ?, ?, 'active')",
+    [threadId, sessionId, name, email]
+  );
+
+  return { id: threadId, session_id: sessionId, customer_name: name, customer_email: email, status: "active" };
+}
+
+export async function sendChatMessage(threadId: string, sender: "customer" | "admin", message: string) {
+  await ensureTable();
+  await pool.query("INSERT INTO chat_messages (thread_id, sender, message) VALUES (?, ?, ?)", [
+    threadId,
+    sender,
+    message,
+  ]);
+  await pool.query("UPDATE chat_threads SET last_message = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [
+    message,
+    threadId,
+  ]);
+}
+
+export async function getChatMessages(threadId: string) {
+  await ensureTable();
+  const [rows] = await pool.query<any[]>(
+    "SELECT id, sender, message, created_at as timestamp FROM chat_messages WHERE thread_id = ? ORDER BY created_at ASC",
+    [threadId]
+  );
+  return rows || [];
+}
+
+export async function getAdminChatThreads() {
+  await ensureTable();
+  const [rows] = await pool.query<any[]>(
+    "SELECT id, session_id, customer_name, customer_email, status, last_message, updated_at FROM chat_threads ORDER BY updated_at DESC LIMIT 50"
+  );
+  return rows || [];
+}
+
 
