@@ -117,7 +117,7 @@ export default function ProductPageClient({ product, related }: ProductPageClien
               </div>
 
               <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-black" style={goldText}>Rs. {currentPrice?.toLocaleString()}</span>
+                <span className="text-3xl font-black" style={goldText}>Rs. {(currentPrice ?? 0).toLocaleString()}</span>
                 {originalPrice && <span className="text-lg text-gray-400 line-through">Rs. {originalPrice.toLocaleString()}</span>}
               </div>
 
@@ -129,12 +129,13 @@ export default function ProductPageClient({ product, related }: ProductPageClien
                   {weights.map((w) => {
                     const sp = getSavePercent(product, w);
                     const isActive = activeWeight === w;
+                    const priceForWeight = product.prices[w] ?? 0;
                     return (
                       <button key={w} onClick={() => setSelectedWeight(w)}
                         className={`relative flex flex-col items-center px-5 py-3 rounded-xl border-2 transition-all font-sans text-sm font-bold ${isActive ? "border-[#C9A84C] bg-[#FFF8E7]" : "border-gray-200 hover:border-[#C9A84C]/50 bg-white"}`}>
                         {sp && <span className="absolute -top-2.5 -right-2 text-[8px] font-extrabold px-1.5 py-0.5 rounded text-[#0D0D0D]" style={{ background: goldGrad }}>SAVE {sp}%</span>}
                         <span className={isActive ? "text-[#1a1a1a]" : "text-gray-600"}>{w}</span>
-                        <span className="text-xs font-semibold" style={isActive ? goldText : { color: "#9ca3af" }}>Rs.{product.prices[w].toLocaleString()}</span>
+                        <span className="text-xs font-semibold" style={isActive ? goldText : { color: "#9ca3af" }}>Rs. {priceForWeight.toLocaleString()}</span>
                       </button>
                     );
                   })}

@@ -20,6 +20,17 @@ export interface CMSProduct {
   badge: string;
 }
 
+export interface CMSActivityLog {
+  id: string;
+  action: "CREATE" | "UPDATE" | "DELETE";
+  entity: "Product" | "Category" | "HeroSlide" | "PaymentMethod" | "SiteConfig" | "PagesConfig";
+  entityId: string;
+  details: string;
+  timestamp: string;
+  user?: string;
+}
+
+
 export interface CMSCategory {
   id: string;
   name: string;

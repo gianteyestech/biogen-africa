@@ -14,6 +14,7 @@ import {
   LogOut,
   CreditCard,
   ShoppingBag,
+  History,
   Menu,
   X,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const NAV = [
   { href: "/admin/sections", label: "Page Sections",  icon: Layout },
   { href: "/admin/payment",  label: "Payment Methods", icon: CreditCard },
   { href: "/admin/site",     label: "Site Config",    icon: Settings },
+  { href: "/admin/activity-logs", label: "Activity Logs", icon: History },
 ];
 
 export default function AdminSidebar() {

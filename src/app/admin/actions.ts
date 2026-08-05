@@ -16,6 +16,7 @@ import {
   getCMSHeroSlides,
   getCMSSiteConfig,
   getCMSPagesConfig,
+  getCMSActivityLogs,
   verifyAdminCredentials,
   updateAdminPassword,
   type CMSProduct,
@@ -23,16 +24,25 @@ import {
   type CMSHeroSlide,
   type CMSSiteConfig,
   type CMSPagesConfig,
+  type CMSActivityLog,
 } from "@/lib/cms";
 
 const ADMIN_COOKIE = "admin_session";
 
 // ─── Auth check helper ────────────────────────────────────────────────────────
+function getAdminSecret(): string {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret) {
+    throw new Error("SECURITY FATAL: ADMIN_SESSION_SECRET environment variable is missing.");
+  }
+  return secret;
+}
+
 async function requireAdmin() {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE);
-  const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
-  if (session?.value !== secret) {
+  const secret = getAdminSecret();
+  if (!session?.value || session.value !== secret) {
     redirect("/admin/login");
   }
 }
@@ -47,7 +57,7 @@ export async function adminLogin(
   if (!isValid) {
     return { error: "Invalid password. Please try again." };
   }
-  const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
+  const secret = getAdminSecret();
   const cookieStore = await cookies();
   cookieStore.set(ADMIN_COOKIE, secret, {
     httpOnly: true,
@@ -205,3 +215,9 @@ export async function actionGetPagesConfig() {
   await requireAdmin();
   return getCMSPagesConfig();
 }
+
+export async function actionGetActivityLogs(limit: number = 100): Promise<CMSActivityLog[]> {
+  await requireAdmin();
+  return getCMSActivityLogs(limit);
+}
+

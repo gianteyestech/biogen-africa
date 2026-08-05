@@ -7,16 +7,20 @@ const ADMIN_COOKIE = "admin_session";
 
 export async function GET() {
   try {
+    const secret = process.env.ADMIN_SESSION_SECRET;
+    if (!secret) {
+      return NextResponse.json({ error: "Server Configuration Error: Missing ADMIN_SESSION_SECRET" }, { status: 500 });
+    }
+
     const cookieStore = await cookies();
     const session = cookieStore.get(ADMIN_COOKIE);
-    const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
 
     if (!session?.value || session.value !== secret) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
     }
 
     const hostingerMediaUrl = process.env.HOSTINGER_MEDIA_URL || "https://media.idealdryfruit.com/upload.php";
-    const uploadSecret = process.env.HOSTINGER_UPLOAD_SECRET || "idealdryfruit_media_secret_2026_change_me";
+    const uploadSecret = process.env.HOSTINGER_UPLOAD_SECRET || "";
 
     try {
       const remoteRes = await fetch(hostingerMediaUrl, {

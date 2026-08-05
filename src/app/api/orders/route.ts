@@ -2,14 +2,45 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import pool from "@/lib/db";
 import { initOrdersDb } from "@/lib/orders-db";
+import { getCMSProduct } from "@/lib/cms";
 import { sendEmail, generateOrderConfirmationHTML } from "@/lib/email";
-import { RowDataPacket, ResultSetHeader } from "mysql2";
+import { RowDataPacket } from "mysql2";
 
 const ADMIN_COOKIE = "admin_session";
+
+// In-Memory Rate Limiter (5 requests per IP per 10 minutes)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const limitWindow = 10 * 60 * 1000; // 10 minutes
+  const maxRequests = 5;
+
+  const record = rateLimitMap.get(ip);
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + limitWindow });
+    return true;
+  }
+
+  if (record.count >= maxRequests) {
+    return false;
+  }
+
+  record.count += 1;
+  return true;
+}
 
 // POST: Create a new customer order
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "127.0.0.1";
+    if (!checkRateLimit(ip)) {
+      return NextResponse.json(
+        { error: "Too many order requests. Please wait a few minutes before trying again." },
+        { status: 429 }
+      );
+    }
+
     await initOrdersDb();
 
     const body = await req.json();
@@ -21,14 +52,54 @@ export async function POST(req: Request) {
       city,
       paymentMethod,
       items,
-      totalAmount,
     } = body;
 
-    if (!customerName || !customerPhone || !shippingAddress || !city || !items || !items.length) {
+    if (!customerName || !customerPhone || !shippingAddress || !city || !items || !Array.isArray(items) || !items.length) {
       return NextResponse.json(
         { error: "Please fill in all required shipping and contact details." },
         { status: 400 }
       );
+    }
+
+    // ── Server-Side Price & Total Recalculation ───────────────────────────
+    let serverTotalAmount = 0;
+    const validatedItems: Array<{
+      productId: string;
+      name: string;
+      weight: string;
+      quantity: number;
+      price: number;
+    }> = [];
+
+    for (const item of items) {
+      const pId = item.id || item.productId;
+      if (!pId) {
+        return NextResponse.json({ error: "Invalid product selection." }, { status: 400 });
+      }
+
+      const product = await getCMSProduct(pId);
+      if (!product) {
+        return NextResponse.json({ error: `Product "${pId}" is no longer available.` }, { status: 400 });
+      }
+
+      const weight = item.weight || Object.keys(product.prices)[0];
+      const unitPrice = product.prices[weight];
+
+      if (unitPrice === undefined || unitPrice === null) {
+        return NextResponse.json({ error: `Invalid weight option "${weight}" for product "${product.name}".` }, { status: 400 });
+      }
+
+      const quantity = Math.max(1, parseInt(item.quantity) || 1);
+      const itemSubtotal = unitPrice * quantity;
+      serverTotalAmount += itemSubtotal;
+
+      validatedItems.push({
+        productId: product.id,
+        name: product.name,
+        weight,
+        quantity,
+        price: unitPrice,
+      });
     }
 
     const uniqueId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
@@ -39,7 +110,7 @@ export async function POST(req: Request) {
     try {
       await connection.beginTransaction();
 
-      // Insert into orders table
+      // Insert into orders table using server-recalculated total
       await connection.query(
         `INSERT INTO orders (id, order_number, customer_name, customer_email, customer_phone, shipping_address, city, payment_method, total_amount, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
@@ -52,16 +123,16 @@ export async function POST(req: Request) {
           shippingAddress,
           city,
           paymentMethod || "cod",
-          totalAmount,
+          serverTotalAmount,
         ]
       );
 
-      // Insert items into order_items table
-      for (const item of items) {
+      // Insert validated items into order_items table using server unit price
+      for (const item of validatedItems) {
         await connection.query(
           `INSERT INTO order_items (order_id, product_id, product_name, weight, quantity, price)
            VALUES (?, ?, ?, ?, ?, ?)`,
-          [uniqueId, item.id || item.productId || "p1", item.name, item.weight, item.quantity, item.price]
+          [uniqueId, item.productId, item.name, item.weight, item.quantity, item.price]
         );
       }
 
@@ -78,8 +149,8 @@ export async function POST(req: Request) {
       const emailHtml = generateOrderConfirmationHTML({
         id: orderNumber,
         customerName,
-        totalAmount,
-        items: items.map((i: { name: string; weight: string; quantity: number; price: number }) => ({
+        totalAmount: serverTotalAmount,
+        items: validatedItems.map((i) => ({
           name: i.name,
           weight: i.weight,
           qty: i.quantity,
@@ -99,7 +170,7 @@ export async function POST(req: Request) {
     const adminEmail = process.env.ADMIN_EMAIL || "admin@idealdryfruit.com";
     await sendEmail({
       to: adminEmail,
-      subject: `🚨 New Order ${orderNumber} (Rs. ${totalAmount})`,
+      subject: `🚨 New Order ${orderNumber} (Rs. ${serverTotalAmount})`,
       channel: "admin",
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px;">
@@ -107,7 +178,7 @@ export async function POST(req: Request) {
           <p><strong>Order #:</strong> ${orderNumber}</p>
           <p><strong>Customer:</strong> ${customerName} (${customerPhone})</p>
           <p><strong>City:</strong> ${city}</p>
-          <p><strong>Total:</strong> Rs. ${totalAmount}</p>
+          <p><strong>Total:</strong> Rs. ${serverTotalAmount}</p>
         </div>
       `,
     }).catch((e) => console.error("Admin Email Alert Error:", e));

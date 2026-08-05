@@ -36,8 +36,10 @@ export default function ImageUploader({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setInputUrl(value || "");
-  }, [value]);
+    if (value !== undefined && value !== inputUrl) {
+      setInputUrl(value);
+    }
+  }, [value, inputUrl]);
 
   const fetchMediaList = async () => {
     setLoadingMedia(true);

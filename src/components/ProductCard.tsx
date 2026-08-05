@@ -69,11 +69,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div className="flex flex-col">
             {originalPrice && (
               <span className="text-[11px] sm:text-xs text-gray-400 line-through font-medium">
-                Rs. {originalPrice.toLocaleString()}
+                Rs. {(originalPrice ?? 0).toLocaleString()}
               </span>
             )}
             <span className="text-[15px] sm:text-base font-extrabold text-[#C9A84C]">
-              Rs. {currentPrice.toLocaleString()}
+              Rs. {(currentPrice ?? 0).toLocaleString()}
             </span>
           </div>
 

@@ -20,6 +20,7 @@ export type {
   CMSSiteConfig,
   CMSPageSection,
   CMSPagesConfig,
+  CMSActivityLog,
 } from "./cms-types";
 export { filterProductsByCategory, getSavePercent } from "./cms-types";
 
@@ -29,6 +30,7 @@ import type {
   CMSHeroSlide,
   CMSSiteConfig,
   CMSPagesConfig,
+  CMSActivityLog,
 } from "./cms-types";
 
 // ─── Path helpers (Fallback) ──────────────────────────────────────────────────
@@ -81,6 +83,17 @@ async function ensureTable(): Promise<boolean> {
             name VARCHAR(100) DEFAULT 'Admin',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS cms_activity_logs (
+            id VARCHAR(100) PRIMARY KEY,
+            action VARCHAR(50) NOT NULL,
+            entity VARCHAR(50) NOT NULL,
+            entity_id VARCHAR(255) NOT NULL,
+            details TEXT NOT NULL,
+            user VARCHAR(100) DEFAULT 'Admin',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         `);
         isTableInitialized = true;
@@ -194,6 +207,79 @@ export async function getCMSPagesConfig(): Promise<CMSPagesConfig> {
   return getStoreData<CMSPagesConfig>("pages", "pages.json");
 }
 
+// ─── Activity Log helper & getter ─────────────────────────────────────────────
+export async function logActivity(
+  action: "CREATE" | "UPDATE" | "DELETE",
+  entity: "Product" | "Category" | "HeroSlide" | "PaymentMethod" | "SiteConfig" | "PagesConfig",
+  entityId: string,
+  details: string,
+  user: string = "Admin"
+): Promise<void> {
+  const logItem: CMSActivityLog = {
+    id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    action,
+    entity,
+    entityId,
+    details,
+    timestamp: new Date().toISOString(),
+    user,
+  };
+
+  const dbOk = await ensureTable();
+  if (dbOk && isDbAvailable) {
+    try {
+      await pool.query(
+        `INSERT INTO cms_activity_logs (id, action, entity, entity_id, details, user)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [logItem.id, logItem.action, logItem.entity, logItem.entityId, logItem.details, logItem.user]
+      );
+    } catch (err: any) {
+      console.error("[CMS Log] Hostinger DB log write failed:", err.message || err);
+    }
+  }
+
+  // Fallback to local file log store
+  try {
+    const existingLogs: CMSActivityLog[] = await getStoreData<CMSActivityLog[]>("activity_logs", "activity-logs.json").catch(() => []);
+    existingLogs.unshift(logItem);
+    // Keep last 500 logs
+    const trimmed = existingLogs.slice(0, 500);
+    await fs.writeFile(file("activity-logs.json"), JSON.stringify(trimmed, null, 2), "utf-8");
+  } catch {}
+}
+
+export async function getCMSActivityLogs(limit: number = 100): Promise<CMSActivityLog[]> {
+  const dbOk = await ensureTable();
+  if (dbOk && isDbAvailable) {
+    try {
+      const [rows] = await pool.query<any[]>(
+        "SELECT id, action, entity, entity_id as entityId, details, user, created_at as timestamp FROM cms_activity_logs ORDER BY created_at DESC LIMIT ?",
+        [limit]
+      );
+      if (rows && rows.length > 0) {
+        return rows.map((r) => ({
+          id: r.id,
+          action: r.action,
+          entity: r.entity,
+          entityId: r.entityId,
+          details: r.details,
+          timestamp: new Date(r.timestamp).toISOString(),
+          user: r.user || "Admin",
+        }));
+      }
+    } catch (err: any) {
+      console.warn("[CMS Log] DB read failed, falling back to local file log:", err.message || err);
+    }
+  }
+
+  try {
+    const logs = await readJsonFile<CMSActivityLog[]>("activity-logs.json");
+    return logs.slice(0, limit);
+  } catch {
+    return [];
+  }
+}
+
 // ─── Product write functions ──────────────────────────────────────────────────
 export async function createCMSProduct(product: CMSProduct): Promise<void> {
   const products = await getCMSProducts();
@@ -202,6 +288,7 @@ export async function createCMSProduct(product: CMSProduct): Promise<void> {
   }
   products.push(product);
   await saveStoreData("products", products);
+  await logActivity("CREATE", "Product", product.id, `Created product "${product.name}"`);
 }
 
 export async function updateCMSProduct(id: string, updates: Partial<CMSProduct>): Promise<void> {
@@ -210,33 +297,40 @@ export async function updateCMSProduct(id: string, updates: Partial<CMSProduct>)
   if (idx === -1) throw new Error(`Product "${id}" not found.`);
   products[idx] = { ...products[idx], ...updates };
   await saveStoreData("products", products);
+  await logActivity("UPDATE", "Product", id, `Updated product "${products[idx].name || id}"`);
 }
 
 export async function deleteCMSProduct(id: string): Promise<void> {
   const products = await getCMSProducts();
+  const target = products.find((p) => p.id === id);
   const filtered = products.filter((p) => p.id !== id);
   if (filtered.length === products.length) throw new Error(`Product "${id}" not found.`);
   await saveStoreData("products", filtered);
+  await logActivity("DELETE", "Product", id, `Deleted product "${target?.name || id}"`);
 }
 
 // ─── Category write functions ─────────────────────────────────────────────────
 export async function updateCMSCategories(data: CMSCategoriesFile): Promise<void> {
   await saveStoreData("categories", data);
+  await logActivity("UPDATE", "Category", "categories_all", `Updated site categories structure`);
 }
 
 // ─── Hero slide write functions ───────────────────────────────────────────────
 export async function updateCMSHeroSlides(slides: CMSHeroSlide[]): Promise<void> {
   await saveStoreData("hero_slides", slides);
+  await logActivity("UPDATE", "HeroSlide", "hero_slides_all", `Updated hero carousel slides (${slides.length} slides)`);
 }
 
 // ─── Site config write function ───────────────────────────────────────────────
 export async function updateCMSSiteConfig(config: CMSSiteConfig): Promise<void> {
   await saveStoreData("site_config", config);
+  await logActivity("UPDATE", "SiteConfig", "site_config_all", `Updated global site configuration & branding`);
 }
 
 // ─── Pages config write function ─────────────────────────────────────────────
 export async function updateCMSPagesConfig(config: CMSPagesConfig): Promise<void> {
   await saveStoreData("pages", config);
+  await logActivity("UPDATE", "PagesConfig", "pages_config_all", `Updated homepage page sections layout`);
 }
 
 // ─── Admin Users Database Auth ───────────────────────────────────────────────

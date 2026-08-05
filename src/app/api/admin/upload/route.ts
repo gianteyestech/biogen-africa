@@ -18,10 +18,14 @@ const ALLOWED_MIME_TYPES = new Set([
 
 export async function POST(req: Request) {
   try {
+    const secret = process.env.ADMIN_SESSION_SECRET;
+    if (!secret) {
+      return NextResponse.json({ error: "Server Configuration Error: Missing ADMIN_SESSION_SECRET" }, { status: 500 });
+    }
+
     // 1. Authenticate Admin Session
     const cookieStore = await cookies();
     const session = cookieStore.get(ADMIN_COOKIE);
-    const secret = process.env.ADMIN_SESSION_SECRET || "idealdryfruit_cms_secret_2024_change_me";
 
     if (!session?.value || session.value !== secret) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
