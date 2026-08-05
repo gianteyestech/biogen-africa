@@ -120,20 +120,30 @@ async function ensureTable(): Promise<boolean> {
 async function getStoreData<T>(key: string, fallbackFile: string): Promise<T> {
   const dbOk = await ensureTable();
   if (dbOk && isDbAvailable) {
-    try {
-      const [rows] = await pool.query<any[]>(
-        "SELECT data FROM cms_store WHERE store_key = ?",
-        [key]
-      );
-      if (rows && rows.length > 0) {
-        return JSON.parse(rows[0].data) as T;
+    let retries = 3;
+    while (retries > 0) {
+      try {
+        const [rows] = await pool.query<any[]>(
+          "SELECT data FROM cms_store WHERE store_key = ?",
+          [key]
+        );
+        if (rows && rows.length > 0) {
+          return JSON.parse(rows[0].data) as T;
+        }
+        break; // Row not found, break to fallback
+      } catch (err: any) {
+        retries--;
+        if (retries === 0) {
+          if (isDbAvailable) {
+            console.warn(`[CMS] Hostinger DB read failed for key "${key}" after 3 retries, falling back to file "${fallbackFile}":`, err.message || err);
+          }
+          isDbAvailable = false;
+          lastDbErrorTime = Date.now();
+        } else {
+          // Wait 100ms before retrying
+          await new Promise((r) => setTimeout(r, 100));
+        }
       }
-    } catch (err: any) {
-      if (isDbAvailable) {
-        console.warn(`[CMS] Hostinger DB read failed for key "${key}", falling back to file "${fallbackFile}":`, err.message || err);
-      }
-      isDbAvailable = false;
-      lastDbErrorTime = Date.now();
     }
   }
 
