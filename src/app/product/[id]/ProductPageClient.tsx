@@ -35,6 +35,7 @@ export default function ProductPageClient({ product, related }: ProductPageClien
   const [quantity, setQuantity] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [addedNotice, setAddedNotice] = useState(false);
 
   if (!product) {
     return (
@@ -160,11 +161,19 @@ export default function ProductPageClient({ product, related }: ProductPageClien
                 ))}
               </div>
 
+              {addedNotice && (
+                <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-fadeIn">
+                  <CheckCircle2 size={16} /> Added {quantity}x {product.name} ({activeWeight}) to your cart!
+                </div>
+              )}
+
               <div className="flex gap-3">
                 <button
                   onClick={() => {
                     addToCart(product, activeWeight, quantity);
                     setIsCartOpen(true);
+                    setAddedNotice(true);
+                    setTimeout(() => setAddedNotice(false), 3000);
                   }}
                   className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider bg-[#111111] text-white hover:bg-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-2 border border-gray-800"
                 >
