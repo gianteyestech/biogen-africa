@@ -161,15 +161,21 @@ export default function ProductPageClient({ product, related }: ProductPageClien
               </div>
 
               <div className="flex gap-3">
-                <button onClick={handleBuyNow}
-                  className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider text-[#0D0D0D] hover:opacity-90 transition-all active:scale-95 shadow-lg flex items-center justify-center gap-2"
-                  style={{ background: goldGrad }}>
-                  <ShoppingBag size={16} /> BUY NOW
+                <button
+                  onClick={() => addToCart(product, activeWeight, quantity)}
+                  className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider bg-[#111111] text-white hover:bg-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-2 border border-gray-800"
+                >
+                  <ShoppingBag size={16} /> ADD TO CART
                 </button>
-                <button onClick={handleWhatsApp}
-                  className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider text-white hover:opacity-90 transition-all active:scale-95 shadow-lg flex items-center justify-center gap-2"
-                  style={{ background: "#25D366" }}>
-                  <WhatsAppIcon size={16} /> ORDER NOW
+                <button
+                  onClick={() => {
+                    addToCart(product, activeWeight, quantity);
+                    window.location.href = "/checkout";
+                  }}
+                  className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider text-[#0D0D0D] hover:opacity-90 transition-all active:scale-95 shadow-lg flex items-center justify-center gap-2"
+                  style={{ background: goldGrad }}
+                >
+                  BUY NOW
                 </button>
               </div>
 
