@@ -472,7 +472,7 @@ export default function HomeClient({
                 {brand.address && (
                   <p className="flex items-start gap-2"><MapPin size={13} className="text-[#C9A84C] flex-shrink-0 mt-0.5" />{brand.address}</p>
                 )}
-                {brand.phone && (
+                {brand.showPhone && brand.phone && (
                   <p className="flex items-center gap-2"><Phone size={13} className="text-[#C9A84C]" />{brand.phone}</p>
                 )}
                 {brand.email && (

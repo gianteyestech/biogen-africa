@@ -114,6 +114,7 @@ export interface CMSSiteConfig {
     email: string;
     phone: string;
     whatsapp: string;
+    showPhone?: boolean;
   };
   shipping: {
     freeThreshold: number;

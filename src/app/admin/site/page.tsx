@@ -108,7 +108,21 @@ export default function AdminSitePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div><label className={labelCls}>Brand Name</label><input value={config.brand.name} onChange={e => set("brand.name", e.target.value)} className={inputCls} /></div>
               <div><label className={labelCls}>Tagline</label><input value={config.brand.tagline} onChange={e => set("brand.tagline", e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Phone Number</label><input value={config.brand.phone} onChange={e => set("brand.phone", e.target.value)} className={inputCls} /></div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className={labelCls}>Phone Number</label>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-xs text-[#C9A84C] font-bold">
+                    <input
+                      type="checkbox"
+                      checked={config.brand.showPhone ?? false}
+                      onChange={e => set("brand.showPhone", e.target.checked)}
+                      className="rounded border-gray-700 bg-[#111] text-[#C9A84C] focus:ring-[#C9A84C]"
+                    />
+                    Display on Site
+                  </label>
+                </div>
+                <input value={config.brand.phone} onChange={e => set("brand.phone", e.target.value)} className={inputCls} placeholder="e.g. 0301-3060173" />
+              </div>
               <div><label className={labelCls}>Email</label><input value={config.brand.email} onChange={e => set("brand.email", e.target.value)} className={inputCls} /></div>
               <div><label className={labelCls}>WhatsApp URL</label><input value={config.brand.whatsapp} onChange={e => set("brand.whatsapp", e.target.value)} className={inputCls} /></div>
               <div><label className={labelCls}>Address</label><input value={config.brand.address} onChange={e => set("brand.address", e.target.value)} className={inputCls} /></div>
