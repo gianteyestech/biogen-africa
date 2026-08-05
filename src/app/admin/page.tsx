@@ -10,6 +10,8 @@ const goldText: React.CSSProperties = {
   backgroundClip: "text",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboard() {
   const [products, categories, slides, pages] = await Promise.all([
     getCMSProducts(),
