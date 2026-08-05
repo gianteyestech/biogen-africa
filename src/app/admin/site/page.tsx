@@ -205,6 +205,10 @@ export default function AdminSitePage() {
               <input value={config.footer.newsletterSub} onChange={e => set("footer.newsletterSub", e.target.value)} className={inputCls} />
             </div>
             <div>
+              <label className={labelCls}>Footer Copyright Text</label>
+              <input value={config.footer.copyrightText || ""} onChange={e => set("footer.copyrightText", e.target.value)} placeholder="e.g. All Rights Reserved. Premium quality across Pakistan 🇵🇰" className={inputCls} />
+            </div>
+            <div>
               <div className="flex items-center justify-between mb-2">
                 <label className={labelCls}>Social Links (e.g. FB, IG, TK for TikTok, YT)</label>
                 <button

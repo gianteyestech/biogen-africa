@@ -469,9 +469,15 @@ export default function HomeClient({
               </p>
               <div className="font-sans text-xs font-bold uppercase tracking-wider mb-3 text-white">LOCATION</div>
               <div className="space-y-2 text-sm text-white/80">
-                <p className="flex items-start gap-2"><MapPin size={13} className="text-[#C9A84C] flex-shrink-0 mt-0.5" />{brand.address}</p>
-                <p className="flex items-center gap-2"><Phone size={13} className="text-[#C9A84C]" />{brand.phone}</p>
-                <p className="flex items-center gap-2"><Mail size={13} className="text-[#C9A84C]" />{brand.email}</p>
+                {brand.address && (
+                  <p className="flex items-start gap-2"><MapPin size={13} className="text-[#C9A84C] flex-shrink-0 mt-0.5" />{brand.address}</p>
+                )}
+                {brand.phone && (
+                  <p className="flex items-center gap-2"><Phone size={13} className="text-[#C9A84C]" />{brand.phone}</p>
+                )}
+                {brand.email && (
+                  <p className="flex items-center gap-2"><Mail size={13} className="text-[#C9A84C]" />{brand.email}</p>
+                )}
               </div>
             </div>
 
@@ -525,7 +531,7 @@ export default function HomeClient({
           </div>
 
           <div className="border-t border-[#C9A84C] pt-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-white/60">
-            <p>© {new Date().getFullYear()} {brand.name}. All Rights Reserved.</p>
+            <p>© {new Date().getFullYear()} {brand.name}. {footer.copyrightText || "All Rights Reserved."}</p>
             <p>Delivering premium quality across Pakistan 🇵🇰</p>
           </div>
         </div>

@@ -134,6 +134,7 @@ export interface CMSSiteConfig {
     social: { label: string; href: string }[];
     newsletterTitle: string;
     newsletterSub: string;
+    copyrightText?: string;
   };
   seo: {
     siteName: string;
