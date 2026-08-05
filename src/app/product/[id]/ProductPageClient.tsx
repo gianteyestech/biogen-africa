@@ -30,7 +30,7 @@ interface ProductPageClientProps {
 }
 
 export default function ProductPageClient({ product, related }: ProductPageClientProps) {
-  const { addToCart } = useCart();
+  const { addToCart, setIsCartOpen } = useCart();
   const [selectedWeight, setSelectedWeight] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -162,7 +162,10 @@ export default function ProductPageClient({ product, related }: ProductPageClien
 
               <div className="flex gap-3">
                 <button
-                  onClick={() => addToCart(product, activeWeight, quantity)}
+                  onClick={() => {
+                    addToCart(product, activeWeight, quantity);
+                    setIsCartOpen(true);
+                  }}
                   className="flex-1 py-3.5 rounded-xl font-sans text-sm font-extrabold uppercase tracking-wider bg-[#111111] text-white hover:bg-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-2 border border-gray-800"
                 >
                   <ShoppingBag size={16} /> ADD TO CART
