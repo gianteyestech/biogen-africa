@@ -93,8 +93,8 @@ export default function HomeClient({
 
   // Mini List Item Component
   const MiniListItem = ({ product }: { product: CMSProduct }) => {
-    const weight = Object.keys(product.prices)[0];
-    const price = product.prices[weight];
+    const weight = Object.keys(product.prices || {})[0] || "";
+    const price = product.prices?.[weight] ?? 0;
     const oldPrice = product.originalPrices?.[weight];
     return (
       <Link href={`/product/${product.id}`} className="flex items-center gap-3 py-3 border-b border-gray-100 group last:border-0">
@@ -109,8 +109,8 @@ export default function HomeClient({
             ))}
           </div>
           <div className="flex items-center gap-2">
-             <span className="text-sm font-extrabold text-[#C9A84C]">Rs.{price.toLocaleString()}</span>
-             {oldPrice && <span className="text-xs text-gray-400 line-through">Rs.{oldPrice.toLocaleString()}</span>}
+             <span className="text-sm font-extrabold text-[#C9A84C]">Rs. {price.toLocaleString()}</span>
+             {oldPrice && <span className="text-xs text-gray-400 line-through">Rs. {oldPrice.toLocaleString()}</span>}
           </div>
         </div>
       </Link>
@@ -351,8 +351,14 @@ export default function HomeClient({
                           </div>
                           <h3 className="text-lg font-bold text-gray-800 group-hover:text-[#C9A84C] transition-colors line-clamp-1">{dealProduct.name}</h3>
                           <div className="flex flex-wrap items-baseline gap-2 mt-2">
-                            <span className="text-2xl font-black text-[#C9A84C]">Rs. {dealProduct.prices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>
-                            {dealProduct.originalPrices && <span className="text-sm text-gray-400 line-through font-medium">Rs. {dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]].toLocaleString()}</span>}
+                            <span className="text-2xl font-black text-[#C9A84C]">
+                              Rs. {(dealProduct.prices?.[Object.keys(dealProduct.prices || {})[0]] ?? 0).toLocaleString()}
+                            </span>
+                            {dealProduct.originalPrices && Object.keys(dealProduct.prices || {})[0] && (
+                              <span className="text-sm text-gray-400 line-through font-medium">
+                                Rs. {(dealProduct.originalPrices[Object.keys(dealProduct.prices)[0]] ?? 0).toLocaleString()}
+                              </span>
+                            )}
                           </div>
                           <div className="mt-4 w-full py-3 bg-[#C9A84C] text-white text-center rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
                             View Deal
