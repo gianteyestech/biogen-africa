@@ -238,7 +238,22 @@ export async function getCMSSiteConfig(): Promise<CMSSiteConfig> {
 }
 
 export async function getCMSPagesConfig(): Promise<CMSPagesConfig> {
-  return getStoreData<CMSPagesConfig>("pages", "pages.json");
+  const pagesConfig = await getStoreData<CMSPagesConfig>("pages", "pages.json");
+  if (pagesConfig && pagesConfig.sections) {
+    const hasTrust = pagesConfig.sections.some((s) => s.type === "trust-features" || s.id === "trust-features-bar");
+    if (!hasTrust) {
+      pagesConfig.sections.push({
+        id: "trust-features-bar",
+        title: "Trust Features Bar",
+        type: "trust-features",
+        categoryId: "",
+        visible: true,
+        order: pagesConfig.sections.length + 1,
+      });
+      saveStoreData("pages", pagesConfig).catch(() => {});
+    }
+  }
+  return pagesConfig;
 }
 
 // ─── Activity Log helper & getter ─────────────────────────────────────────────

@@ -66,22 +66,25 @@ export default function ContactUsClient({ siteConfig }: ContactUsClientProps) {
               Have questions about our premium dry fruit boxes, custom bulk orders, or your delivery? Reach out to our customer care team anytime.
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <a
-                href={brand.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-green-600 text-white text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 shadow-md hover:scale-105"
+              <button
+                onClick={() => {
+                  const chatBtn = document.querySelector('button[aria-label="Live Customer Support"]') as HTMLButtonElement;
+                  if (chatBtn) chatBtn.click();
+                }}
+                className="inline-flex items-center gap-2 bg-[#C9A227] hover:bg-[#B8922B] text-black text-xs font-extrabold px-6 py-3.5 rounded-xl transition-all duration-300 shadow-md hover:scale-105 uppercase tracking-wider"
               >
                 <MessageSquare size={16} />
-                <span>Chat on WhatsApp</span>
-              </a>
-              <a
-                href={`tel:${brand.phone.replace(/[^0-9+]/g, '')}`}
-                className="inline-flex items-center gap-2 bg-[#C9A227] hover:bg-[#B8922B] text-black text-xs font-bold px-5 py-3 rounded-xl transition-all duration-300 shadow-md hover:scale-105"
-              >
-                <Phone size={16} />
-                <span>Call Hotline</span>
-              </a>
+                <span>Start Web Live Chat</span>
+              </button>
+              {brand.phone && (
+                <a
+                  href={`tel:${brand.phone.replace(/[^0-9+]/g, '')}`}
+                  className="inline-flex items-center gap-2 bg-[#222222] hover:bg-black text-white text-xs font-bold px-5 py-3.5 rounded-xl transition-all duration-300 shadow-md hover:scale-105 border border-gray-800"
+                >
+                  <Phone size={16} />
+                  <span>Call {brand.phone}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -96,19 +99,19 @@ export default function ContactUsClient({ siteConfig }: ContactUsClientProps) {
             <div className="w-12 h-12 rounded-xl bg-[#C9A227]/10 flex items-center justify-center text-[#C9A227] mb-4 group-hover:scale-110 transition-transform">
               <Phone size={22} />
             </div>
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Customer Support</span>
-            <h3 className="font-extrabold text-sm text-gray-900 mb-1">{brand.phone}</h3>
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Phone Helpline</span>
+            <h3 className="font-extrabold text-sm text-gray-900 mb-1">{brand.phone || "Store Support"}</h3>
             <p className="text-xs text-gray-500">Available Mon – Sat (9:00 AM – 9:00 PM)</p>
           </div>
 
-          {/* Card 2: WhatsApp */}
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-start hover:border-[#25D366]/40 transition-all group">
-            <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-[#25D366] mb-4 group-hover:scale-110 transition-transform">
+          {/* Card 2: Web Live Chat */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-start hover:border-[#C9A227]/40 transition-all group">
+            <div className="w-12 h-12 rounded-xl bg-[#C9A227]/10 flex items-center justify-center text-[#C9A227] mb-4 group-hover:scale-110 transition-transform">
               <MessageSquare size={22} />
             </div>
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">WhatsApp Live Chat</span>
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Website Live Support</span>
             <h3 className="font-extrabold text-sm text-gray-900 mb-1">Instant Support</h3>
-            <p className="text-xs text-gray-500">Quick answers for orders & custom requests</p>
+            <p className="text-xs text-gray-500">Click Live Chat icon bottom right anytime</p>
           </div>
 
           {/* Card 3: Email */}
