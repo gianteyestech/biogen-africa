@@ -238,22 +238,6 @@ export default function HomeClient({
                 ))}
               </div>
 
-              {/* ── ROW 2: FEATURE PROMISES ── */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                 {[
-                   { icon: <Truck size={24}/>, title: "Free Shipping", sub: "On orders above Rs.5000" },
-                   { icon: <Headphones size={24}/>, title: "Support 24/7", sub: "Dedicated support" },
-                   { icon: <RotateCcw size={24}/>, title: "Return Policy", sub: "100% money back" },
-                   { icon: <Shield size={24}/>, title: "Secure Payment", sub: "100% secure payment" }
-                 ].map((f, i) => (
-                   <div key={i} className="flex flex-col items-center justify-center p-4 bg-white rounded-xl shadow-sm border border-gray-100 text-center gap-2">
-                      <div className="text-[#C9A84C] bg-[#C9A84C]/10 p-3 rounded-full">{f.icon}</div>
-                      <h3 className="font-bold text-gray-800 text-sm">{f.title}</h3>
-                      <p className="text-xs text-gray-400">{f.sub}</p>
-                   </div>
-                 ))}
-              </div>
-
               {/* ── DYNAMIC CMS SECTIONS ── */}
               </div>
 
