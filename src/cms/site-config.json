@@ -1,10 +1,10 @@
 {
   "brand": {
-    "name": "Ideal Dry Fruit",
+    "name": "Antigravity",
     "tagline": "Premium Quality | 100% Natural",
     "established": 1998,
     "logoUrl": "/ideal-logo.png",
-    "address": "Ideal Dry Fruit University Road near Chen One Tower, Sargodha, Punjab",
+    "address": "Antigravity University Road near Chen One Tower, Sargodha, Punjab",
     "email": "info@idealdryfruit.com",
     "phone": "0301-3060173",
     "whatsapp": "https://wa.me/923013060173"
@@ -116,9 +116,9 @@
     "copyrightText": "All Rights Reserved. Premium quality across Pakistan 🇵🇰"
   },
   "seo": {
-    "siteName": "Ideal Dry Fruit",
-    "defaultTitle": "Ideal Dry Fruit — Premium Quality Nuts & Dry Fruits in Pakistan",
-    "defaultDescription": "Buy premium quality almonds, cashews, pistachios, dates, and more at Ideal Dry Fruit. Fresh stock, fast delivery across Pakistan.",
+    "siteName": "Antigravity",
+    "defaultTitle": "Antigravity — Premium Quality Nuts & Dry Fruits in Pakistan",
+    "defaultDescription": "Buy premium quality almonds, cashews, pistachios, dates, and more at Antigravity. Fresh stock, fast delivery across Pakistan.",
     "keywords": "dry fruit pakistan, almonds, cashews, dates, pistachios, pine nuts, sargodha, lahore, faisalabad, islamabad, karachi"
   },
   "paymentMethods": [
@@ -143,7 +143,7 @@
         },
         {
           "label": "Account Title",
-          "value": "Ideal Dry Fruit"
+          "value": "Antigravity"
         },
         {
           "label": "Account Number",
@@ -164,7 +164,7 @@
       "details": [
         {
           "label": "Account Name",
-          "value": "Ideal Dry Fruit"
+          "value": "Antigravity"
         },
         {
           "label": "Mobile Number",
@@ -181,7 +181,7 @@
       "details": [
         {
           "label": "Account Name",
-          "value": "Ideal Dry Fruit"
+          "value": "Antigravity"
         },
         {
           "label": "Mobile Number",
