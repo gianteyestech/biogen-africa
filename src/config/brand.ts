@@ -1,15 +1,15 @@
 /**
- * Ideal Dry Fruit — Brand & Contact Configuration
+ * Antigravity — Brand & Contact Configuration
  * Single source of truth for all operational contact parameters.
  */
 export const BRAND = {
-  name: "Ideal Dry Fruit",
+  name: "Antigravity",
   tagline: "Premium Quality | 100% Natural",
   city: "Lahore, Pakistan",
   established: 1998,
 
   /**
-   * Color palette extracted directly from the official Ideal Dry Fruit logo.
+   * Color palette extracted directly from the official Antigravity logo.
    *   bg       = Deep black background  (#0D0D0D)
    *   gold     = Primary metallic gold  (#C9A84C)
    *   goldHi   = Bright highlight gold  (#F0C040)
